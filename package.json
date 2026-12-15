@@ -6,15 +6,21 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "node build.mjs",
+    "build": "tsx build.mjs",
+    "studio": "tsx studio/server.mjs",
     "dev": "npm run build && wrangler dev --local --ip 127.0.0.1",
-    "test": "node --test test/*.mjs",
-    "deploy": "node build.mjs --production && wrangler deploy"
+    "test": "node --import tsx --test test/*.mjs",
+    "deploy": "npm run build -- --production && wrangler deploy"
   },
   "dependencies": {
-    "markdown-it": "15.1.0"
+    "markdown-it": "15.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.16",
     "wrangler": "4.173.1"
   }
 }

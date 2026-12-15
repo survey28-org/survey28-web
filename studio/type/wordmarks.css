@@ -1,0 +1,99 @@
+@font-face {
+  font-family: "S28 Gothica";
+  src: url("./assets/fonts/gothica-book.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "S28 Gothica";
+  src: url("./assets/fonts/gothica-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "S28 Berry Rotunda";
+  src: url("./assets/fonts/berry-rotunda.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "S28 Liebing";
+  src: url("./assets/fonts/liebing.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "S28 Autobahn";
+  src: url("./assets/fonts/autobahn.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "S28 Grenze";
+  src: url("./assets/fonts/grenze.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "S28 Pirata";
+  src: url("./assets/fonts/pirata.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'S28 Chomsky';
+  src: url(./assets/fonts/chomsky.woff2) format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+.s28-wordmark {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  line-height: 1;
+  font-synthesis: none;
+  letter-spacing: normal;
+}
+.s28-wordmark__frame {
+  font: var(--mark);
+  white-space: pre;
+  transform: translateY(var(--adjust, 0));
+}
+[data-s28-face='chomsky'] { --mark: 400 1.11em/1 'S28 Chomsky'; --cap: .63em }
+.s28-wordmark :is(.number, .s28-matrix) { color: var(--oxide, #a83b20) }
+.s28-matrix {
+  display: inline-block;
+  height: var(--cap);
+  width: auto;
+  vertical-align: baseline;
+  margin-inline-start: .18em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.02;
+}
+.sample img { display: block; width: min(140px, 100%); height: auto }
+.sample { height: 1em }
+[data-s28-face='book'] { --mark: 400 1em/1 'S28 Gothica'; --cap: .745em; --adjust: -.04em }
+[data-s28-face='bold'] { --mark: 700 1em/1 'S28 Gothica'; --cap: .745em; --adjust: -.04em }
+[data-s28-face='berry'] { --mark: 400 .75em/1 'S28 Berry Rotunda'; --cap: 1em; --adjust: .08em }
+[data-s28-face='liebing'] { --mark: 400 1.1em/1 'S28 Liebing'; --cap: .67em; --adjust: .015em }
+[data-s28-face='autobahn'] { --mark: 400 1.05em/1 'S28 Autobahn'; --cap: .7em; --adjust: .025em }
+[data-s28-face='grenze'] { --mark: 650 1.22em/1 'S28 Grenze'; --cap: .605em; --adjust: -.09em }
+[data-s28-face='pirata'] { --mark: 400 .96em/1 'S28 Pirata'; --cap: .765em; --adjust: -.06em }
+[data-s28-face='alagard'] { --mark: 400 1.06em/1 serif; --cap: .6875em }
+[data-s28-face='alagard'] .word { height: .875em; vertical-align: -.1875em }
+[data-s28-face='alagard'] .number { height: var(--cap); margin-left: .25em; vertical-align: baseline }

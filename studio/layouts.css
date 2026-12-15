@@ -1,0 +1,113 @@
+/* Every combination uses the same React index and the same publishing paths. */
+:root[data-accent='oxide'] { --accent: #bc492b; --accent-ink: var(--oxide) }
+:root[data-accent='cobalt'] { --accent: #335cd2; --accent-ink: #244ebc; --paper: #fbfbfa; --wash: #f1f3f7; --line: #d9dce2 }
+:root[data-accent='garnet'] { --accent: #9d3450; --accent-ink: #8a2a43; --paper: #fcfaf9; --wash: #f6f0ef }
+:root[data-accent='ochre'] { --accent: #b27619; --accent-ink: #885410; --paper: #fcfaf5; --wash: #f5f0e6; --line: #ded8cb }
+:root[data-accent='violet'] { --accent: #7956ae; --accent-ink: #634096; --paper: #fbfafc; --wash: #f4f1f7; --line: #dcd8e2 }
+:where([data-layout]:not([data-layout='folio'])) header { padding-block: 24px; border-bottom: 1px solid var(--line) }
+:where([data-layout]:not([data-layout='folio'])) .brand { padding: 0; border: 0; font-size: 44px }
+[data-nav='mono'] :is(header, footer) nav { font: 13px var(--mono); letter-spacing: -.025em }
+[data-nav='serif'] :is(header, footer) nav { font: 500 17px var(--serif); letter-spacing: -.014em }
+[data-heading='sans'] :is(h1,h2) { font-family: var(--sans); font-weight: 485; letter-spacing: -.055em; line-height: 1.085 }
+[data-heading='classic'] :is(h1,h2) { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.044em; line-height: 1.1 }
+[data-heading='mono'] :is(h1,h2,h3) { font-family: var(--mono); font-weight: 400; letter-spacing: -.047em; word-spacing: -.08em; line-height: 1.22 }
+[data-size='compact'] { --title-scale: .64; --section-scale: .78 }
+[data-size='medium'] { --title-scale: .8; --section-scale: .89 }
+[data-size='original'] { --title-scale: 1; --section-scale: 1 }
+[data-heading='mono'] { --optical-scale: .86 }
+
+.brand.s28-wordmark:hover { text-decoration: none; color: var(--ink) }
+[data-layout='folio'] .brand.s28-wordmark { font-size: 26px; padding: 6px 10px; border: 1px solid currentColor }
+[data-layout='folio'] header nav { font-size: 13px }
+[data-layout='folio'][data-nav='mono'] header nav { font-size: 12.5px }
+[data-layout='folio'][data-nav='serif'] header nav { font-size: 16px }
+[data-layout='folio'][data-size='compact'] { --title-scale: .56; --section-scale: .73 }
+[data-layout='folio'] .tools .choices { --button-height: 54px; font-size: 13px }
+:root[data-accent] { --selection-ink: var(--accent-ink) }
+@media (max-width: 740px) {
+  [data-layout='folio'] .brand.s28-wordmark { font-size: 23px; padding: 5px 9px }
+  [data-layout='folio'] .tools .choices { --button-height: 48px }
+}
+
+[data-layout='register'] .intro, [data-layout='bulletin'] .intro { display: block }
+
+/* Footer comparison uses the same page measure as the selected layout. */
+:is([data-footer='engraving'], [data-footer='landscape']) footer { width: 100%; background: transparent; color: var(--dim) }
+:is([data-footer='engraving'], [data-footer='landscape']) footer nav { width: var(--measure); margin-inline: auto; padding-inline: 0 }
+:is([data-footer='engraving'], [data-footer='landscape']) footer .to-top { border-color: var(--line) }
+:is([data-footer='engraving'], [data-footer='landscape']) footer a:hover { color: var(--oxide); border-color: currentColor }
+:is([data-footer='engraving'], [data-footer='landscape']) footer::after {
+  background: var(--oxide); mask: url(/sierra.png) center bottom / max(100%, 768px) 100% no-repeat;
+  filter: none; opacity: 1;
+}
+[data-footer='engraving'] footer { display: flex; flex-direction: column-reverse; padding-bottom: 12px }
+[data-footer='engraving'] footer::after { width: var(--measure); margin-inline: auto; height: clamp(56px, 7.33vw, 96px); mask-size: max(100%, 672px) 100% }
+[data-footer='landscape'] footer nav { padding-block: 12px 6px }
+[data-footer='landscape'] footer::after { height: clamp(64px, 8.333vw, 160px) }
+[data-footer='landscape'] footer nav { border-top: 1px solid var(--line) }
+
+/* Register — fixed reading measure at the left, working index at the right. */
+[data-layout='register'] .actions .choices { --gutter: 6px; width: 100%; justify-content: space-between; font-size: clamp(11px, 3.32vw, 13px) }
+[data-layout='register'] .prompt { align-items: flex-start; flex-direction: column; gap: 16px; padding: 16px 0 0; border-bottom: 0; background: none }
+[data-layout='register'] .intro h1 { --title-size: clamp(36px, 3.5vw, 45px); line-height: 1.05 }
+[data-layout='register'] .actions { margin-top: 22px }
+[data-layout='register'] .tools { flex-direction: column; gap: 6px; align-items: stretch; border: 0; box-shadow: none }
+[data-layout='register'] .tools .viewport { box-shadow: inset 0 -1px var(--line) }
+[data-layout='register'] .tools .choices { --gutter: clamp(8px, .7vw, 13px); --button-height: 48px; font-size: 13px; min-width: 100%; justify-content: space-between }
+[data-layout='register'] .index-tools { width: 100%; max-width: none; justify-content: space-between }
+@media (min-width: 980px) {
+  [data-layout='register'] body { --measure: min(1264px, 90%) }
+  [data-layout='register'] #index { display: grid; grid-template-columns: minmax(336px, 32%) 1fr; gap: 5%; margin-top: clamp(48px, 7vh, 80px) }
+  [data-layout='register'] .intro { padding: 9px 0 28px; max-width: none; position: sticky; top: 36px; align-self: start }
+  [data-layout='register'] .archive { border-left: 1px solid var(--line); padding-left: clamp(28px, 4.4vw, 70px); min-width: 0 }
+  [data-layout='register'] .empty { padding-top: 94px }
+  [data-layout='register'] .index-tools { padding-block: 12px; border-bottom: 1px solid var(--line) }
+  [data-layout='register'] .index-tools__search { max-width: 330px }
+}
+
+/* Bulletin — centered nameplate, large cover line, continuous working strip. */
+[data-layout='bulletin'] header { display: grid; grid-template-columns: 1fr auto 1fr; border-color: var(--ink); padding-block: 29px 31px }
+[data-layout='bulletin'] header nav { display: contents }
+[data-layout='bulletin'] .brand { grid-column: 2; grid-row: 1; font-size: 54px }
+[data-layout='bulletin'] header nav a { grid-row: 1; justify-self: start; grid-column: 1 }
+[data-layout='bulletin'] header nav a:nth-child(n+2) { justify-self: end; grid-column: 3 }
+[data-layout='bulletin'] header nav a:nth-child(2) { grid-column: 1; justify-self: start; margin-left: 5em }
+[data-layout='bulletin'] header nav a:nth-child(3) { margin-right: 7em }
+[data-layout='bulletin'] .intro { max-width: none; padding: clamp(42px, 6.4vh, 76px) 0 clamp(36px, 5.5vh, 62px) }
+[data-layout='bulletin'] .intro h1 { max-width: none; --title-size: min(4.39vw, 57.5px); line-height: 1.06 }
+[data-layout='bulletin'] .actions { margin-top: 34px; display: flex; align-items: center; gap: 3%; border-block: 1px solid var(--line) }
+[data-layout='bulletin'] .actions .choices { --gutter: 11px; --button-height: 70px; font-size: 13px }
+[data-layout='bulletin'] .prompt { background: none; padding: 0 0 0 3%; border: 0; border-left: 1px solid var(--line); flex: 1 }
+[data-layout='bulletin'] .tools { border-top: none }
+[data-layout='bulletin'] .empty { display: flex; align-items: center; gap: 18px; text-align: left; padding: 42px 0 26px }
+[data-layout='bulletin'] .empty h2 { margin: 0; padding-top: 4px; --section-size: 24px }
+@media (max-width: 1030px) {
+  [data-layout='bulletin'] .intro h1 { --title-size: clamp(36px, 5.8vw, 52px); max-width: 700px }
+  [data-layout='bulletin'] .actions { display: block; border-top: 0; margin-top: 24px }
+  [data-layout='bulletin'] .actions .choices { --button-height: 44px; --gutter: 6px; justify-content: space-between; width: min(100%, 370px); font-size: clamp(11px, 3.32vw, 14px) }
+  [data-layout='bulletin'] .prompt { padding: 14px 0; border-top: 1px solid var(--line); border-left: 0 }
+}
+@media (max-width: 740px) {
+  :where([data-layout]:not([data-layout='folio'])) .brand { font-size: 36px }
+  [data-layout='bulletin'] header { grid-template-columns: 1fr; padding: 24px 0 6px; justify-items: center }
+  [data-layout='bulletin'] .brand { grid-column: 1; font-size: 42px }
+  [data-layout='bulletin'] header nav { display: flex; width: 100%; justify-content: space-between }
+  [data-layout='bulletin'] header nav a:nth-child(n) { margin: 0 }
+  [data-layout='bulletin'] .empty { flex-wrap: wrap; gap: 0 14px; justify-content: space-between }
+  [data-layout='register'] .prompt { align-items: stretch }
+}
+
+/* Keep the same layout measures when changing size. Mono needs room for the longest word. */
+[data-layout]:not([data-layout='folio'][data-size='compact'][data-heading='news']) .intro h1 {
+  font-size: max(22px, calc(var(--title-size, clamp(44px, 4.7vw, 62px)) * var(--title-scale) * var(--optical-scale, 1)));
+}
+[data-heading='mono'] .intro h1 { line-height: 1.18; max-width: 100% }
+[data-heading='mono'][data-layout='folio'] .intro h1 { max-width: min(100%, 18ch) }
+[data-layout]:not([data-layout='folio']) .reading h1 { font-size: max(22px, calc(clamp(29px, 3vw, 39px) * var(--title-scale) * var(--optical-scale, 1))) }
+[data-layout] :is(.finding, .reading, .empty) h2 { font-size: max(17px, calc(var(--section-size, 31px) * var(--section-scale) * var(--optical-scale, 1))) }
+.finding { --section-size: 29px }
+.empty { --section-size: 27px }
+@media (max-width: 555px) {
+  .intro { --title-size: clamp(35px, 10.4vw, 46px) }
+  .empty { --section-size: 25px }
+}

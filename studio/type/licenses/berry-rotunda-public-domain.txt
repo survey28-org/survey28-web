@@ -1,0 +1,10 @@
+Berry Rotunda — public-domain notice
+
+Source: https://www.dafont.com/berry-rotunda.font
+Author: Typo-Graf
+DaFont classification: Public domain / GPL / OFL
+
+Author note on the source page:
+"The font is public domain, free for all uses, commercial and private."
+
+The downloaded archive contained Berry Rotunda.ttf only; this project uses a WOFF2 conversion of that file.

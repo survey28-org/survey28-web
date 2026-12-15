@@ -1,0 +1,40 @@
+@font-face { font-family: Franklin; src: url(/fonts/librefranklin.woff2) format('woff2'); font-weight: 100 900 }
+@font-face { font-family: Newsreader; src: url(/fonts/newsreader.woff2) format('woff2'); font-weight: 200 800 }
+@font-face { font-family: Plex; src: url(/fonts/ibmplexmono.woff2) format('woff2') }
+:root { color: #242321; background: #fcfbf9; font: 13px/1.5 Franklin, sans-serif }
+body { margin: 0 }
+main { width: min(1040px, 90%); margin: 44px auto }
+header, nav, .files, .tabs span, .avatars span { display: flex; align-items: center; gap: 20px }
+header { justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap }
+nav { flex-wrap: wrap; gap: 8px 16px }
+h1 { margin: 0; font: 455 32px/1 Newsreader, serif; letter-spacing: -.025em }
+h1 span { color: #696660; margin-left: 6px }
+h2 { font: 12px Plex, monospace; color: #696660; margin: 0 }
+a { color: inherit; text-decoration: none; text-underline-offset: 3px }
+a:hover { color: #a83b20; text-decoration: underline }
+a:focus-visible { outline: 2px solid #a83b20; outline-offset: 4px }
+img { display: block }
+.art, .sizes { display: grid; gap: 32px; grid-template-columns: 1.4fr 1fr }
+section { border-top: 1px solid #bdb9b0; padding-block: 14px }
+.plate { height: 264px; display: grid; place-items: center }
+.plate img { max-width: 100%; height: auto }
+.files { justify-content: center; font-size: 12px; flex-wrap: wrap; gap: 6px 18px }
+.files a { text-decoration: underline; text-decoration-color: #cbc8c2 }
+.sizes { grid-template-columns: 1fr 1fr 1.65fr; margin-top: 30px }
+.sizes section { display: grid; grid-template-rows: auto 100px; gap: 12px; align-items: center }
+.sizes a { justify-self: center }
+.tabs, .avatars { display: grid; gap: 3px; width: 100% }
+.tabs span, .avatars span { justify-content: center; gap: 10px }
+.tabs span { font: 12px system-ui, sans-serif; padding-block: 10px; background: #eae9e6; color: #282726 }
+.tabs span + span { background: #303134; color: #f1f3f4 }
+.avatars { grid-template-columns: 1fr 1fr }
+.avatars span { height: 100px; background: white }
+.avatars span + span { background: #0d1117 }
+@media (max-width: 760px) {
+  main { width: min(92%, 500px); margin: 26px auto }
+  .art, .sizes { grid-template-columns: 1fr; gap: 14px }
+  .plate { height: 178px; grid-template-rows: 100% }
+  .plate img { max-width: 90%; max-height: 100%; object-fit: contain }
+  .sizes { margin-top: 14px }
+  .sizes section { grid-template-rows: auto auto }
+}

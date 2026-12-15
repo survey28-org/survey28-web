@@ -1,0 +1,114 @@
+{
+  "purpose": "Survey 28 studio wordmark specimens",
+  "downloadedFrom": "DaFont direct downloads; source pages and license evidence are recorded per face",
+  "faces": [
+    {
+      "id": "book",
+      "displayName": "Gothica Book",
+      "author": "Wojciech Kalinowski",
+      "source": "https://www.dafont.com/gothica-2.font",
+      "download": "https://dl.dafont.com/dl/?f=gothica_2",
+      "asset": "assets/fonts/gothica-book.woff2",
+      "format": "WOFF2 converted from Gothica-Book.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "licenses/gothica-OFL.txt",
+      "verification": "DaFont lists Public domain / GPL / OFL; the downloaded archive includes SIL - Open Font License.txt."
+    },
+    {
+      "id": "bold",
+      "displayName": "Gothica Bold",
+      "author": "Wojciech Kalinowski",
+      "source": "https://www.dafont.com/gothica-2.font",
+      "download": "https://dl.dafont.com/dl/?f=gothica_2",
+      "asset": "assets/fonts/gothica-bold.woff2",
+      "format": "WOFF2 converted from Gothica-Bold.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "licenses/gothica-OFL.txt",
+      "verification": "DaFont lists Public domain / GPL / OFL; the downloaded archive includes SIL - Open Font License.txt."
+    },
+    {
+      "id": "berry",
+      "displayName": "Berry Rotunda",
+      "author": "Typo-Graf",
+      "source": "https://www.dafont.com/berry-rotunda.font",
+      "download": "https://dl.dafont.com/dl/?f=berry_rotunda",
+      "asset": "assets/fonts/berry-rotunda.woff2",
+      "format": "WOFF2 converted from Berry Rotunda.ttf",
+      "license": "Public domain",
+      "licenseFile": "licenses/berry-rotunda-public-domain.txt",
+      "verification": "DaFont lists Public domain / GPL / OFL; the author note says the font is public domain and free for all uses, commercial and private."
+    },
+    {
+      "id": "liebing",
+      "displayName": "CAT Liebing Gotisch",
+      "author": "Peter Wiegel",
+      "source": "https://www.dafont.com/cat-liebing-gotisch.font",
+      "download": "https://dl.dafont.com/dl/?f=cat_liebing_gotisch",
+      "asset": "assets/fonts/liebing.woff2",
+      "format": "WOFF2 converted from Liebing.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "licenses/liebing-OFL.txt",
+      "verification": "DaFont lists Public domain / GPL / OFL; the downloaded archive includes Open Font License.txt."
+    },
+    {
+      "id": "chomsky",
+      "displayName": "Chomsky",
+      "author": "Fredrick Brennan",
+      "source": "https://www.dafont.com/chomsky.font",
+      "download": "https://dl.dafont.com/dl/?f=chomsky",
+      "asset": "assets/fonts/chomsky.woff2",
+      "format": "WOFF2 from the downloaded archive",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "licenses/chomsky-OFL.txt",
+      "verification": "DaFont lists Public domain / GPL / OFL; the author note says it is licensed under the SIL OFL and the archive includes LICENSE.txt."
+    },
+    {
+      "id": "autobahn",
+      "displayName": "Autobahn",
+      "author": "Peter Wiegel",
+      "source": "https://www.dafont.com/autobahn-2.font",
+      "download": "https://dl.dafont.com/dl/?f=autobahn_2",
+      "asset": "assets/fonts/autobahn.woff2",
+      "format": "WOFF2 converted from Autobahn.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "licenses/autobahn-OFL.txt",
+      "verification": "DaFont lists Public domain / GPL / OFL; the downloaded archive includes Open Font License.txt."
+    },
+    {
+      "id": "alagard",
+      "displayName": "Alagard",
+      "author": "Hewett Tsoi",
+      "source": "https://www.dafont.com/alagard.font",
+      "download": "https://dl.dafont.com/dl/?f=alagard",
+      "asset": "assets/alagard-wordmark.svg",
+      "format": "Outlined SVG of Survey 28 only",
+      "license": "100% Free with author credit",
+      "licenseFile": "licenses/alagard-credit.txt",
+      "verification": "DaFont marks the font 100% Free and the author asks for credit; the raw alagard.ttf is intentionally not redistributed."
+    },
+    {
+      "id": "grenze",
+      "displayName": "Grenze Gotisch",
+      "author": "Grenze Gotisch Project Authors",
+      "source": "https://github.com/Omnibus-Type/Grenze-Gotisch",
+      "download": null,
+      "asset": "assets/fonts/grenze.woff2",
+      "format": "WOFF2 converted from survey28-type-9ZRqSM/fonts/grenzegotisch.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "licenses/grenze-OFL.txt",
+      "verification": "Existing Survey 28 favorite; the adjacent source license is retained verbatim."
+    },
+    {
+      "id": "pirata",
+      "displayName": "Pirata One",
+      "author": "Rodrigo Fuenzalida and Nicolas Massi",
+      "source": "https://github.com/google/fonts/tree/main/ofl/pirataone",
+      "download": null,
+      "asset": "assets/fonts/pirata.woff2",
+      "format": "WOFF2 converted from survey28-type-9ZRqSM/fonts/pirataone.ttf",
+      "license": "SIL Open Font License 1.1",
+      "licenseFile": "licenses/pirataone-OFL.txt",
+      "verification": "Existing Survey 28 favorite; the adjacent source license is retained verbatim."
+    }
+  ]
+}

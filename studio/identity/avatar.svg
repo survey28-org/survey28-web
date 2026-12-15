@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 2280 2280">
+  <title>S28</title>
+  <path fill="#be4929" transform="translate(30 1445) scale(1)" d="M95 -595V-394L235 -303L226 -294C155 -231 45 -132 45 -18C45 106 162 187 293 187C425 187 552 104 582 -12L555 -20C525 75 397 111 296 111C210 111 94 94 76 4C66 -68 141 -81 197 -81C272 -81 334 -42 376 4L650 -169V-420C608 -455 558 -484 501 -502C579 -572 668 -658 668 -787L668 -801L658 -801L658 -801H655L640 -801C640 -801 640 -801 640 -801H640C635 -740 581 -703 520 -703C462 -703 408 -733 370 -768ZM433 -156C386 -181 331 -200 268 -200C214 -200 167 -184 130 -157C166 -203 211 -244 245 -274L397 -409L433 -392ZM461 -139V-378L519 -350V-120L500 -111C488 -121 475 -130 461 -139ZM282 -631V-430L226 -468V-640L245 -653C257 -646 269 -638 282 -631ZM310 -617C352 -597 399 -582 454 -582C497 -582 538 -593 572 -614C537 -571 495 -535 459 -502L336 -392L310 -411Z"/>
+  <defs>
+    <path id="p" d="M25 0h42v25h25v42h-25v25h-42v-25H0V25h25z"/>
+    <g id="p3"><use href="#p" x="0"/><use href="#p" x="100"/><use href="#p" x="200"/></g>
+    <g id="p4"><use href="#p" x="0"/><use href="#p" x="100"/><use href="#p" x="200"/><use href="#p" x="300"/></g>
+    <g id="p5"><use href="#p" x="0"/><use href="#p" x="100"/><use href="#p" x="200"/><use href="#p" x="300"/><use href="#p" x="400"/></g>
+    <g id="p7"><use href="#p" x="0"/><use href="#p" x="100"/><use href="#p" x="200"/><use href="#p" x="300"/><use href="#p" x="400"/><use href="#p" x="500"/><use href="#p" x="600"/></g>
+    <g id="p9"><use href="#p" x="0"/><use href="#p" x="100"/><use href="#p" x="200"/><use href="#p" x="300"/><use href="#p" x="400"/><use href="#p" x="500"/><use href="#p" x="600"/><use href="#p" x="700"/><use href="#p" x="800"/></g>
+  </defs>
+  <g fill="#be4929" transform="translate(825 706) scale(0.6677)">
+    <use href="#p5" x="200" y="0"/><use href="#p5" x="1300" y="0"/>
+    <use href="#p7" x="100" y="100"/><use href="#p7" x="1200" y="100"/>
+    <use href="#p3" x="0" y="200"/><use href="#p3" x="600" y="200"/><use href="#p3" x="1100" y="200"/><use href="#p3" x="1700" y="200"/>
+    <use href="#p3" x="0" y="300"/><use href="#p3" x="600" y="300"/><use href="#p3" x="1100" y="300"/><use href="#p3" x="1700" y="300"/>
+    <use href="#p3" x="600" y="400"/><use href="#p3" x="1200" y="400"/><use href="#p3" x="1600" y="400"/>
+    <use href="#p3" x="500" y="500"/><use href="#p5" x="1300" y="500"/>
+    <use href="#p4" x="300" y="600"/><use href="#p3" x="1200" y="600"/><use href="#p3" x="1600" y="600"/>
+    <use href="#p3" x="200" y="700"/><use href="#p3" x="1100" y="700"/><use href="#p3" x="1700" y="700"/>
+    <use href="#p3" x="100" y="800"/><use href="#p3" x="1100" y="800"/><use href="#p3" x="1700" y="800"/>
+    <use href="#p9" x="0" y="900"/><use href="#p7" x="1200" y="900"/>
+    <use href="#p9" x="0" y="1000"/><use href="#p5" x="1300" y="1000"/>
+  </g>
+</svg>

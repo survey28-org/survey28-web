@@ -1,0 +1,10 @@
+Alagard — author credit condition
+
+Source: https://www.dafont.com/alagard.font
+Author: Hewett Tsoi
+DaFont classification: 100% Free
+
+Author note on the source page:
+"Give credit if used. That's it."
+
+The redistribution terms beyond this credit request are not stated in the downloaded file. Survey 28 therefore does not redistribute alagard.ttf: only the SURVEY 28 wordmark converted to outlined SVG is included at ../assets/alagard-wordmark.svg.

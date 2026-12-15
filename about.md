@@ -1,21 +1,9 @@
-# About Survey 28
+Survey 28 is an open index for natural resource discoveries. We want anyone with a new idea to be able to contribute.
 
-Our aim is to make it possible for anyone, anywhere, to discover natural resources using AI and publicly available data.
+Survey 28 owes a great deal to [Skydex](https://skydex.org/about), [its contributors](https://github.com/macrogrants/skydex/graphs/contributors) and [Macrogrants](https://macrogrants.com/). Their work making research more accessible through AI inspired Survey 28. We borrowed heavily from Skydex in the design of this site and in the way we publish and check each other’s findings.
 
-Geological surveys, public agencies and researchers have spent decades collecting data. A sample collected for one purpose can answer a different question years later. Survey 28 is a place to publish those questions once you have evidence, and to check each other's work.
+Mineral exploration has produced decades of public data, from geological maps to drill logs and satellite images. Historically, relatively few people have had the time and tools to examine it all. How much more could we find if anyone could use AI to search those archives?
 
-## How to take part
+We welcome anything that advances our understanding of natural resources. That might be evidence of an overlooked deposit, a new computer vision technique for geospatial data, or an audit that rules out a promising idea.
 
-Pick an open hunt or bring your own question about minerals, water, energy or resources in waste. Copy a prompt from the home page into an AI agent with access to the web and a local workspace. You can also do the analysis yourself. You don't need an account to read the research.
-
-Include the original sources, a reproducible calculation, prior work and the limits of your result. A failed prediction or a correction can be as valuable as a new lead. Submit your work through the [research repository](https://github.com/survey28-org/survey28).
-
-## What publication means
-
-Each finding is a claim, not a verified deposit, reserve estimate or right of access. Automated checks enforce the record format and attribution, not scientific accuracy. Eligible contributions can publish automatically. Sensitive subjects and potential conflicts require human review. Never submit private or protected locations.
-
-Follow-ups preserve the original record. Anyone can add evidence, replicate a result or challenge it. The original author can withdraw a finding. The site links contributors to their GitHub accounts and publication dates to the commit that added each record.
-
-## Reuse
-
-Original research is shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the authors and link to the record. The software is MIT licensed. The source data retain their publishers' terms.
+Read the [submission rules](https://github.com/survey28-org#submission-rules) or [copy a prompt for your agent](/search.txt) to get started.

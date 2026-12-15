@@ -1,5 +1,6 @@
 import { parseRecord } from '../survey28/lib/records.mjs'
-import { layout, detail, repo } from './render.mjs'
+import { recordPath } from './routes.mjs'
+import { layout, detail, repo, errorPage } from './render.mjs'
 
 const api = 'https://api.github.com/repos/survey28-org/survey28'
 const security = {
@@ -10,8 +11,9 @@ const security = {
   'referrer-policy': 'no-referrer',
 }
 
-function page(status, title, content) {
-  return new Response(layout(title, `<div class="reading">${content}</div>`), { status, headers: security })
+function problem(status, number) {
+  const headers = status === 405 ? { ...security, Allow: 'GET, HEAD' } : security
+  return new Response(errorPage(status, number), { status, headers })
 }
 
 async function github(path, env) {
@@ -25,11 +27,12 @@ async function github(path, env) {
 
 async function preview(number, env) {
   const pr = await github('/pulls/' + number, env)
-  const link = `<a href="${repo}/pull/${number}">View pull request #${number} ↗</a>`
-  if (!pr) return page(404, 'Not found', '<h1>Pull request unavailable</h1><p>Only accessible research pull requests can be previewed.</p>')
-  const invalid = () => page(422, 'Not a research submission', `<h1>No preview available</h1><p>Expecting one new, valid research record from its author.</p>${link}`)
+  if (!pr) return problem(404, number)
+  const invalid = () => problem(422, number)
   if (pr.changed_files !== 1 || pr.base.ref !== 'main') return invalid()
-  const [file] = await github('/pulls/' + number + '/files', env)
+  const files = await github('/pulls/' + number + '/files', env)
+  if (!files) return problem(404, number)
+  const [file] = files
   if (file?.status !== 'added' || !/^(?:findings|followups\/[a-z0-9-]+)\/[a-z0-9-]+\.md$/.test(file.filename)
     || !/^[a-f0-9]{40}$/.test(file.sha)) return invalid()
   const blob = await github('/git/blobs/' + file.sha, env)
@@ -41,22 +44,28 @@ async function preview(number, env) {
   } catch { return invalid() }
   if (record.author.toLowerCase() !== pr.user.login.toLowerCase()) return invalid()
   if (pr.merged) {
-    const dest = record.parent ? record.parent + '#followup-' + record.id : record.id
-    return new Response(null, { status: 302, headers: { location: '/' + dest } })
+    return new Response(null, { status: 302, headers: { location: recordPath(record) } })
   }
-  if (pr.state !== 'open') return page(410, 'Closed', `<h1>Submission closed</h1>${link}`)
-  return page(200, 'Preview: ' + record.title, `<div class="notice">Unpublished preview · ${link}</div>${detail(record, pr.head.sha)}`)
+  if (pr.state !== 'open') return problem(410, number)
+  const link = `<a href="${repo}/pull/${number}">View pull request #${number} ↗</a>`
+  const content = `<div class="reading"><div class="notice">Unpublished preview · ${link}</div>${detail(record, pr.head.sha)}</div>`
+  return new Response(layout('Preview: ' + record.title, content), { headers: security })
 }
 
 export default {
   async fetch(request, env) {
-    const match = /^\/pr\/([1-9]\d{0,8})\/?$/.exec(new URL(request.url).pathname)
-    if (!match) return page(404, 'Not found', '<h1>Page not found</h1><p><a href="/">Back to all findings →</a></p>')
-    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 })
+    const url = new URL(request.url)
+    if (/^\/contributors\/[a-zA-Z0-9-]+\/?$/.test(url.pathname) && /[A-Z]/.test(url.pathname)) {
+      url.pathname = url.pathname.toLowerCase().replace(/\/$/, '')
+      return Response.redirect(url, 308)
+    }
+    const match = /^\/pr\/([1-9]\d{0,8})\/?$/.exec(url.pathname)
+    if (!match) return problem(404)
+    if (request.method !== 'GET' && request.method !== 'HEAD') return problem(405, match[1])
     try { return await preview(match[1], env) }
     catch (error) {
       console.error('PR preview unavailable:', error.message)
-      return page(503, 'Preview unavailable', '<h1>GitHub is unavailable</h1><p>Try the preview again later.</p>')
+      return problem(503, match[1])
     }
   }
 }

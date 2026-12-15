@@ -1,0 +1,105 @@
+@font-face { font-family: Franklin; src: url(/fonts/librefranklin.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+:root { --ink: #272725; --muted: #686964; --rule: #deded9; --wash: #f3f3f0; font: 13px/1.4 Franklin, system-ui, sans-serif; color: var(--ink) }
+* { box-sizing: border-box }
+body { margin: 0 }
+#studio { height: 100dvh; display: flex; flex-direction: column }
+#canvas { display: flex; justify-content: center; background: #e9e8e6; min-height: 0; flex: 1 }
+iframe { height: 100%; border: 0; width: 100%; background: #fcfbf9 }
+.phone iframe { width: min(390px, 100%); box-shadow: 0 0 0 1px #0001 }
+a { color: inherit; text-decoration: none }
+a:hover { text-decoration: underline; text-underline-offset: 3px }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; transition: background .15s, color .15s; border-radius: 6px }
+button:hover { background: var(--wash) }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+b { font-weight: 560 }
+small { color: var(--muted); font-size: 12px }
+#controls { position: relative; background: white; border-top: 1px solid var(--rule); padding: 7px 14px max(7px, env(safe-area-inset-bottom)) }
+#dock { display: flex; margin: auto; max-width: 1090px; gap: 6px; align-items: center; justify-content: center }
+#dock > button { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap }
+#dock > button > span { color: var(--muted); font-size: 12px }
+#dock > button[aria-expanded=true] { background: var(--wash) }
+#dock b { display: inline-flex; align-items: center; gap: 6px; text-transform: capitalize }
+#dock i { width: 12px; height: 12px; border-radius: 50% }
+.utilities { display: flex; gap: 6px; padding-left: 16px; margin-left: 12px; position: relative; font-size: 12px; align-items: center }
+.utilities::before { content: ''; position: absolute; left: 0; width: 1px; height: 22px; background: var(--rule) }
+.utilities > * { display: flex; align-items: center; min-height: 35px; padding: 0 10px }
+#reveal { position: fixed; bottom: 7px; right: 7px; opacity: .35; font-size: 18px; width: 32px; height: 32px; padding-top: 6px }
+#reveal:hover, #reveal:focus-visible { opacity: 1 }
+#sheet { position: absolute; margin-inline: auto; inset: auto 0 calc(100% + 10px); box-shadow: 0 6px 48px #16161615, 0 2px 5px #16161609; width: min(790px, 96%); max-height: calc(100dvh - 85px); overflow-y: auto; border-radius: 12px; border: 1px solid var(--rule); background: white; padding: 16px 20px 20px; animation: lift .19s cubic-bezier(.2,.74,.2,1) }
+@keyframes lift { from { translate: 0 6px; opacity: 0 } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 14px }
+.sheet-head button { width: 30px; height: 30px; margin: -4px -6px -4px 0; font-size: 21px; color: var(--muted) }
+#sheet button[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--wash) }
+.footer-study { display: flex; justify-content: center; align-items: center; gap: 16px; min-height: 44px }
+.footer-study > span { color: var(--muted); font-size: 12px }
+.footer-study .switch, .footer-study button { border-radius: 0 }
+.footer-study .switch [aria-pressed=true] { background: var(--ink); color: white }
+.footer-study .utilities { margin-left: 0 }
+.layout-grid, .specimens, .inks { display: grid; gap: 6px; grid-template-columns: repeat(4, minmax(0,1fr)) }
+.layout-grid button, .specimens button, .inks button { box-shadow: inset 0 0 0 1px var(--rule) }
+.layout-grid button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 12px }
+.layout-grid button small { margin-top: 9px; line-height: 1.5 }
+kbd { background: #fff; padding: 1px 5px; border-radius: 4px; font: 12px ui-monospace, monospace; border: 1px solid var(--rule); margin-right: 7px }
+.diagram { display: block; position: relative; height: 62px; margin-bottom: 8px; width: 100% }
+.diagram i { position: absolute; background: #585956; inset: 0 75% auto 0; height: 5px }
+.diagram i:nth-child(2) { inset: 16px 52% auto 0; height: 17px; background: #a2a39e }
+.diagram i:nth-child(3) { inset: 16px 0 auto 54%; height: 17px; background: #e0e0dc }
+.diagram i:last-child { inset: 44px 0 auto 0; height: 2px; background: #c2c2bf }
+.register i:nth-child(2) { right: 64%; height: 31px }
+.register i:nth-child(3) { left: 43%; height: 6px }
+.register i:last-child { left: 43%; top: 28px }
+.bulletin i:first-child { left: 36%; right: 36% }
+.bulletin i:nth-child(2) { right: 0; height: 9px }
+.bulletin i:nth-child(3) { left: 0; top: 30px; height: 8px }
+.fieldbook i:nth-child(2) { height: 12px; right: 42% }
+.fieldbook i:nth-child(3) { left: 0; top: 32px; right: 25%; height: 6px }
+.specimens { grid-template-columns: repeat(3, minmax(0,1fr)) }
+.specimens button { display: grid; place-items: center; min-height: 88px; gap: 8px; padding: 12px 0 9px }
+.sample { font-size: 32px; line-height: 1; letter-spacing: normal }
+.source { font-size: 12px; color: var(--muted); margin-top: 14px }
+.source a { font-weight: 550; color: var(--ink) }
+.variants, .type-row { display: flex; align-items: center; justify-content: space-between }
+.variants { margin: 0 0 14px }
+.switch { display: flex; gap: 3px; border: 1px solid var(--rule); border-radius: 8px; padding: 3px }
+.switch button { min-height: 32px; padding: 0 12px; font-size: 12px }
+#sheet .switch button[aria-pressed=true] { background: var(--ink); color: white }
+#sheet.text { width: min(590px,96%) }
+#sheet.colors { width: min(650px,96%) }
+.type-row + .type-row { margin-top: 14px }
+.inks { grid-template-columns: repeat(6, minmax(0,1fr)) }
+.inks button { display: grid; justify-items: center; gap: 4px; padding: 12px 0; text-transform: capitalize }
+.inks i { width: 30px; height: 30px; border-radius: 50%; margin-bottom: 4px }
+.inks small { font: 11px ui-monospace,monospace; text-transform: uppercase }
+@media (max-width: 1020px) { #dock > button { flex-direction: column; align-items: flex-start; gap: 1px; justify-content: center; padding: 4px 12px } .utilities { padding-left: 8px; margin-left: 4px } }
+@media (max-width: 800px) {
+  #dock > button { padding: 2px 8px; min-height: 37px }
+  #dock > button > span { font-size: 13px; color: var(--ink) }
+  #dock b { display: none }
+  .layout-grid { grid-template-columns: 1fr 1fr }
+  .sample { font-size: 26px }
+  .utilities > * { padding: 0 6px }
+}
+@media (max-width: 620px) {
+  #controls { padding-inline: 4px }
+  .footer-study { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 0 14px }
+  .footer-study .switch { grid-row: 1; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr) }
+  .footer-study .utilities { justify-content: end }
+  .footer-study .utilities > * { padding-inline: 8px }
+  #dock, .utilities { gap: 0; justify-content: space-evenly }
+  #dock > button { min-height: 40px; padding: 0 6px }
+  #dock > button > span, .utilities { font-size: clamp(10px, 3.1vw, 13px) }
+  .utilities { padding-left: 0; margin-left: 0 }
+  .utilities::before, .device { display: none }
+  #sheet { padding: 14px; max-height: calc(100dvh - 105px) }
+  .specimens { grid-template-columns: 1fr 1fr }
+  .sample { font-size: clamp(19px, 5.5vw, 26px) }
+  .specimens button { min-height: 70px; gap: 5px }
+  .specimens small { font-size: 11px }
+  .type-row { align-items: flex-start; flex-direction: column; gap: 8px }
+  [aria-label="Heading font"] { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
+  .type-row .switch button { font-size: 12px }
+  .switch button { padding-inline: clamp(5px, 1.7vw, 10px); font-size: clamp(10px, 2.8vw, 12px) }
+  .inks { grid-template-columns: repeat(3, minmax(0,1fr)) }
+  .diagram { height: 52px }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
