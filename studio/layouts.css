@@ -18,15 +18,12 @@
 
 .brand.s28-wordmark:hover { text-decoration: none; color: var(--ink) }
 [data-layout='folio'] .brand.s28-wordmark { font-size: 26px; padding: 6px 10px; border: 1px solid currentColor }
-[data-layout='folio'] header nav { font-size: 13px }
 [data-layout='folio'][data-nav='mono'] header nav { font-size: 12.5px }
 [data-layout='folio'][data-nav='serif'] header nav { font-size: 16px }
 [data-layout='folio'][data-size='compact'] { --title-scale: .56; --section-scale: .73 }
-[data-layout='folio'] .tools .choices { --button-height: 54px; font-size: 13px }
 :root[data-accent] { --selection-ink: var(--accent-ink) }
 @media (max-width: 740px) {
   [data-layout='folio'] .brand.s28-wordmark { font-size: 23px; padding: 5px 9px }
-  [data-layout='folio'] .tools .choices { --button-height: 48px }
 }
 
 [data-layout='register'] .intro, [data-layout='bulletin'] .intro { display: block }
@@ -34,7 +31,6 @@
 /* Footer comparison uses the same page measure as the selected layout. */
 :is([data-footer='engraving'], [data-footer='landscape']) footer { width: 100%; background: transparent; color: var(--dim) }
 :is([data-footer='engraving'], [data-footer='landscape']) footer nav { width: var(--measure); margin-inline: auto; padding-inline: 0 }
-:is([data-footer='engraving'], [data-footer='landscape']) footer .to-top { border-color: var(--line) }
 :is([data-footer='engraving'], [data-footer='landscape']) footer a:hover { color: var(--oxide); border-color: currentColor }
 :is([data-footer='engraving'], [data-footer='landscape']) footer::after {
   background: var(--oxide); mask: url(/sierra.png) center bottom / max(100%, 768px) 100% no-repeat;
@@ -62,7 +58,6 @@
   [data-layout='register'] .archive { border-left: 1px solid var(--line); padding-left: clamp(28px, 4.4vw, 70px); min-width: 0 }
   [data-layout='register'] .empty { padding-top: 94px }
   [data-layout='register'] .index-tools { padding-block: 12px; border-bottom: 1px solid var(--line) }
-  [data-layout='register'] .index-tools__search { max-width: 330px }
 }
 
 /* Bulletin — centered nameplate, large cover line, continuous working strip. */
@@ -72,7 +67,8 @@
 [data-layout='bulletin'] header nav a { grid-row: 1; justify-self: start; grid-column: 1 }
 [data-layout='bulletin'] header nav a:nth-child(n+2) { justify-self: end; grid-column: 3 }
 [data-layout='bulletin'] header nav a:nth-child(2) { grid-column: 1; justify-self: start; margin-left: 5em }
-[data-layout='bulletin'] header nav a:nth-child(3) { margin-right: 7em }
+[data-layout='bulletin'] header nav a:nth-child(3) { margin-right: 12em }
+[data-layout='bulletin'] header nav a:nth-child(4) { margin-right: 7em }
 [data-layout='bulletin'] .intro { max-width: none; padding: clamp(42px, 6.4vh, 76px) 0 clamp(36px, 5.5vh, 62px) }
 [data-layout='bulletin'] .intro h1 { max-width: none; --title-size: min(4.39vw, 57.5px); line-height: 1.06 }
 [data-layout='bulletin'] .actions { margin-top: 34px; display: flex; align-items: center; gap: 3%; border-block: 1px solid var(--line) }

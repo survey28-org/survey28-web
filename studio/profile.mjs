@@ -16,6 +16,6 @@ export function profilePage(path, profile) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Survey 28 · ${name} preview</title><link rel="stylesheet" href="/studio/profile.css"><link rel="icon" href="/ridge-tab.svg"></head>
   <body><header><img src="/studio/identity/open-github.png" width="72" height="72" alt=""><div><strong>Survey 28</strong><span>survey28-org</span></div><small>Local preview</small></header>
-  <nav>${nav}</nav><main><div class="file">${current === '/organization' ? '.github-private / profile / ' : name + ' / '}README.md</div>
+  <nav>${nav}</nav><main><div class="file">${current === '/organization' ? '.github / profile / ' : name + ' / '}README.md</div>
   <article>${body}</article></main></body></html>`
 }

@@ -3,5 +3,23 @@
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
 
+/fonts/*
+  Cache-Control: public, max-age=86400
+
+/plates/*
+  Cache-Control: public, max-age=86400
+
 /*.md
   Content-Type: text/markdown; charset=utf-8
+
+/files/*.py
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment
+
+/files/*.csv
+  Content-Type: text/csv; charset=utf-8
+  Content-Disposition: attachment
+
+/files/*/requirements.txt
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment

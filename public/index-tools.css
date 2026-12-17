@@ -1,37 +1,53 @@
-.index-tools { display: flex; align-items: center; flex: none; gap: 20px; width: 293px; font-size: 13px; letter-spacing: -.008em; --control-height: 35px }
-.index-tools__search, .index-tools__sort-trigger { display: flex; align-items: center; height: var(--control-height); color: var(--dim); transition: color 150ms, box-shadow 150ms }
-.index-tools__search { flex: 1; min-width: 0; box-shadow: 0 0 0 1px var(--line) }
+.index-tools, .share { --control-height: 36px; font-size: 13px; letter-spacing: -.008em }
+.index-tools { display: flex; align-items: center; min-width: 0; flex: none; gap: 20px }
+.index-tools__search, .index-tools__sort-trigger, .share summary { display: flex; align-items: center; height: var(--control-height); color: var(--dim); transition: color var(--motion), box-shadow var(--motion) }
+.index-tools__search { width: 144px; min-width: 0; box-shadow: 0 0 0 1px var(--line) }
 .index-tools__search:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--dim) 40%, var(--line)) }
 .index-tools__search:focus-within { color: var(--accent-ink); box-shadow: 0 0 0 1px var(--accent) }
 .index-tools__search-icon { flex: none; margin-left: 10px; width: 17px; height: 17px }
 .index-tools__search input { min-width: 0; flex: 1; height: 100%; padding: 0 7px; color: var(--ink); outline: none; caret-color: var(--accent) }
 .index-tools__search input::placeholder { color: var(--dim); opacity: 1 }
 .index-tools__search input::-webkit-search-cancel-button { appearance: none }
-.index-tools__search kbd { flex: none; margin-right: 7px; border: 1px solid var(--line); width: 18px; text-align: center; font: 11px/17px var(--mono); pointer-events: none }
-.index-tools__search:focus-within kbd { visibility: hidden }
-.index-tools__clear { display: grid; flex: none; place-items: center; width: 26px; height: 26px; margin-right: 4px; color: var(--dim); animation: reveal 120ms var(--ease) }
-.index-tools__clear:hover { color: var(--ink); background: var(--wash) }
-.index-tools__sort { position: relative; flex: none }
-.index-tools__sort-trigger { gap: 7px; white-space: nowrap; color: var(--ink); font-weight: 500; letter-spacing: inherit }
-.index-tools__sort-trigger:hover, .index-tools__sort-trigger[aria-expanded=true] { color: var(--accent-ink) }
-.index-tools__chevron { transition: transform 180ms var(--ease) }
+.index-tools__clear { display: grid; flex: none; place-items: center; width: 26px; height: 26px; margin-right: 4px; color: var(--dim); animation: reveal var(--motion) }
+.index-tools__clear:is(:hover, :focus-visible) { color: var(--ink); background: var(--row-highlight) }
+.index-tools__sort, .share { position: relative; flex: none }
+.index-tools__sort-trigger, .share summary { gap: 7px; white-space: nowrap; color: var(--ink); font-weight: 500; letter-spacing: inherit }
+.index-tools__sort-trigger:is(:hover, :focus-visible, [aria-expanded=true]), .share summary:is(:hover, :focus-visible), .share[open] summary { color: var(--oxide) }
+.index-tools__chevron { transition: transform var(--motion) }
 .index-tools__sort-trigger[aria-expanded=true] .index-tools__chevron { transform: rotate(180deg) }
-.index-tools__menu { position: absolute; z-index: 4; top: calc(100% + 7px); right: 0; display: grid; width: min(174px, 89vw); overflow-y: auto; border: 1px solid var(--line); background: var(--paper); box-shadow: 0 4px 10px #2423210c; animation: sort-in 155ms var(--ease) }
+.index-tools__menu, .share-options {
+  position: absolute; z-index: 4; top: calc(100% + 7px); right: 0; width: min(174px, 89vw);
+  overflow-y: auto; border: 1px solid var(--line); background: var(--paper);
+  box-shadow: 0 4px 10px #2423210c; animation: menu-in var(--motion);
+}
 .index-tools__menu.above { top: auto; bottom: calc(100% + 7px); --enter: 3px }
-.index-tools__option { display: flex; min-height: var(--control-height); width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; text-align: left; transition: background 130ms }
-.index-tools__option:is(:hover, :focus-visible) { background: var(--wash) }
-.index-tools__option:focus-visible { outline-offset: -2px; outline-width: 1px }
-.index-tools__option[aria-selected=true] { color: var(--accent-ink); font-weight: 530 }
-.index-tools__option[aria-selected=false] .index-tools__check { visibility: hidden }
-@keyframes sort-in { from { opacity: 0; transform: translateY(var(--enter, -3px)) } }
+.index-tools__option, .share-options > :not([hidden]) {
+  display: flex; min-height: var(--control-height); width: 100%; align-items: center;
+  padding: 8px 12px; text-align: left; line-height: 1.5; transition: background var(--motion);
+}
+.index-tools__option { justify-content: space-between; gap: 10px }
+.index-tools__option > span:first-child { min-width: 0; overflow-wrap: anywhere }
+:is(.index-tools__option, .share-options > *):is(:hover, :focus-visible) {
+  color: var(--ink); background: var(--row-highlight); text-decoration: none; outline-offset: -2px;
+}
+.index-tools__option[aria-selected=true] { color: var(--oxide); font-weight: 530 }
+.index-tools__option[aria-selected=true] .index-tools__check {
+  width: 14px; height: 14px; background: currentColor; mask: url(/check.svg) center / contain no-repeat;
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(var(--enter, -3px)) } }
 @media (max-width: 1100px) {
   .index-tools { width: 100%; padding: 14px 0; border-bottom: 1px solid var(--line) }
-  .index-tools__search { max-width: 410px; margin-right: auto }
+  .index-tools__search { margin-right: auto }
 }
 @media (max-width: 740px), (pointer: coarse) {
-  .index-tools { --control-height: 42px; gap: 16px }
+  .index-tools, .share { --control-height: 44px }
+  .index-tools { gap: 16px }
   .index-tools__search input { font-size: 16px }
   .index-tools__search input::placeholder { font-size: 14px }
-  .index-tools__search kbd { display: none }
-  .index-tools__clear { width: 32px; height: 32px }
+  .index-tools__clear { width: 36px; height: 44px }
+}
+@media (max-width: 420px) {
+  .index-tools { flex-wrap: wrap; gap: 10px 12px }
+  .index-tools__search { flex: 1 1 132px; width: auto }
+  .index-tools__sort { margin-left: auto }
 }

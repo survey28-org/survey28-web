@@ -1,5 +1,6 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { readFileSync } from 'node:fs'
+import { platePath } from './routes.mjs'
 
 const paper = '#fcfbf9'
 const oxide = '#a83b20'
@@ -37,7 +38,7 @@ export function siteCard() {
 // Leave the whole figure intact: a crop can change what a graph appears to say.
 export async function findingCard(record, file) {
   const ctx = background(1200, 630, paper)
-  const image = await loadImage(file ?? `public/plates/${record.category.toLowerCase()}.webp`)
+  const image = await loadImage(file ?? 'public' + platePath(record.category))
   const { width, height } = ctx.canvas
   const scale = Math.min(width / image.width, height / image.height)
   const w = image.width * scale, h = image.height * scale

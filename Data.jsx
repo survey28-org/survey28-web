@@ -1,77 +1,92 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React from 'react'
 import { Choices } from './ui/Choices.jsx'
 import { CopyButton } from './ui/CopyButton.jsx'
-import { Search } from './ui/Search.jsx'
-
 import { dataTopics } from './routes.mjs'
-import { useTopic } from './ui/useTopic.js'
 
 function SourceLink({ link, children }) {
-  return <a href={link.url} target="_blank" rel="noopener noreferrer">{children || link.label} <span aria-hidden="true">↗</span></a>
+  return <a href={link.url} target="_blank" rel="noopener noreferrer">{children || link.label}</a>
 }
 
-function agentText(instructions, sources) {
-  const blocks = sources.map(({ title, topic, region, publisher, summary, check, links }) => [
-    title, `${topic} · ${region} · ${publisher}`, summary, check,
-    ...links.map(link => `${link.label}: ${link.url}`)
-  ].join('\n'))
-  return [instructions, ...blocks].join('\n\n')
+const columns = Object.entries({ title: 'Source', topic: 'Topic', region: 'Region', publisher: 'Publisher' })
+const columnCount = columns.length + 2
+
+function SourceLinks({ links }) {
+  return <div className="source-links">
+    {links.slice(1).map(link => <SourceLink key={link.url} link={link} />)}
+  </div>
 }
 
-export function Data({ instructions, sources, topic: initialTopic }) {
-  const [topic, setTopic] = useTopic(dataTopics, initialTopic)
-  const [search, setSearch] = useState('')
-  const [manual, setManual] = useState('')
-  const searchRef = useRef(null)
-  const dialog = useRef(null)
-  const terms = search.toLowerCase().trim().split(/\s+/)
-  const results = sources.filter(source => {
-    if (topic !== 'All' && source.topic !== topic) return false
-    if (!search) return true
-    const text = [source.title, source.publisher, source.region, source.topic, source.summary, source.check,
-      ...source.links.map(link => link.label)].join(' ').toLowerCase()
-    return terms.every(term => text.includes(term))
-  })
+function SourceRow({ source, visible }) {
+  const { id, title, topic, region, publisher, links, summary, check } = source
+  const resources = <SourceLinks links={links} />
+  return <>
+    <tr className="source" id={id} data-source-id={id} data-source-topic={topic} hidden={!visible}>
+      <th scope="row" className="col-title">
+        <div className="source-name">
+          <button type="button" className="source-toggle" aria-expanded="false" aria-label={`Details: ${title}`}
+            aria-controls={`${id}-details`}>
+            <span className="disclosure" aria-hidden="true" />
+          </button>
+          <SourceLink link={links[0]}>{title}</SourceLink>
+        </div>
+      </th>
+      <td className="col-topic">{topic}</td>
+      <td className="col-region">{region}</td>
+      <td className="col-publisher">{publisher}</td>
+      <td className="col-links">{resources}</td>
+      <td className="col-agent">
+        <CopyButton id={`copy-${id}`} label="Copy" description={`Copy for agent: ${title}`} />
+      </td>
+    </tr>
+    <tr className="source-details" id={`${id}-details`} data-source-id={id} hidden>
+      <td colSpan={columnCount}>
+        <div className="source-context">{region} · {publisher}</div>
+        <p><span className="source-summary">{summary}</span>{' '}
+          <span className="source-check">{check}</span></p>
+        {resources}
+      </td>
+    </tr>
+  </>
+}
 
-  useLayoutEffect(() => {
-    if (manual) dialog.current.showModal()
-  }, [manual])
-
-  return <section className="directory">
-    <div className="directory-heading">
-      <h1>Data sources</h1>
-      {results.length > 0 && <CopyButton key={`${topic}:${search}`} label={`Copy ${results.length} ${results.length === 1 ? 'source' : 'sources'} for agent`}
-        getText={() => agentText(instructions, results)} onBlocked={setManual} />}
-    </div>
+export function Data({ instructions, sources, topic }) {
+  const results = sources.filter(source => topic === 'All' || source.topic === topic)
+  const hasRows = results.length > 0
+  const hasSources = sources.length > 0
+  return <section className="directory" data-selected-topic={topic}>
     <div className="tools">
-      <Choices routes={dataTopics} value={topic} onChange={setTopic} field="topic" label="Filter data sources" />
-      <div className="index-tools">
-        <Search searchRef={searchRef} search={search} onSearch={setSearch} label="Search data sources" />
-      </div>
+      <Choices routes={dataTopics} field="topic" value={topic} label="Filter data sources" />
+      {hasSources && <CopyButton id="copy-sources" hidden={!hasRows}
+        label={`Copy ${results.length} ${results.length === 1 ? 'source' : 'sources'} for agent`}
+        description="Copy filtered data sources for agent" />}
     </div>
+    <div className="sr-only" data-instructions hidden>{instructions}</div>
     <div role="status" className="sr-only">{results.length} matching sources</div>
-    {results.map(source => <article key={source.id} id={source.id} className="source">
-      <div>
-        <h2><SourceLink link={source.links[0]}>{source.title}</SourceLink></h2>
-        <div className="source-meta">{source.publisher} · {source.region}</div>
-      </div>
-      <div className="source-body">
-        <p>{source.summary}</p>
-        <div className="source-links">{source.links.slice(1).map(link => <SourceLink key={link.url} link={link} />)}</div>
-      </div>
-      <CopyButton description={`Copy for agent: ${source.title}`} getText={() => agentText(instructions, [source])} onBlocked={setManual} />
-    </article>)}
-    {!results.length && <div className="empty">
+    {hasSources && <table className="sources" aria-label="Data sources" data-selected-topic={topic} hidden={!hasRows}>
+      <thead>
+        <tr>
+          {columns.map(([key, label]) =>
+            <th key={key} scope="col" className={`col-${key}`}>
+              <button type="button" data-sort={key}>
+                {label}
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+                  <path d="M3 4.5 6 1.5 9 4.5M3 7.5 6 10.5 9 7.5" />
+                </svg>
+              </button>
+            </th>
+          )}
+          <th scope="col" className="col-links">Links</th>
+          <th scope="col" className="col-agent">Agent</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sources.map(source => <SourceRow key={source.id} source={source}
+          visible={topic === 'All' || source.topic === topic} />)}
+      </tbody>
+    </table>}
+    <div className="empty" hidden={hasRows}>
       <h2>No matching sources</h2>
-      <button id="clear" onClick={() => { setSearch(''); setTopic('All'); searchRef.current.focus() }}>Clear filters</button>
-    </div>}
-    <dialog ref={dialog} aria-labelledby="manual-title" className="copy-dialog" onClose={() => setManual('')}>
-      <h2 id="manual-title">Copy instructions manually</h2>
-      <textarea aria-label="Agent instructions" readOnly value={manual} onFocus={event => {
-        event.target.select()
-        event.target.scrollTop = 0
-      }} />
-      <form method="dialog"><button>Close</button></form>
-    </dialog>
+      <a href="/data">Browse all sources</a>
+    </div>
   </section>
 }

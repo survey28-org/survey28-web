@@ -1,104 +1,123 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React from 'react'
+import { taskSummary } from './public/agent.js'
+import { authorsOf } from '../survey28/lib/records.mjs'
 import { Choices } from './ui/Choices.jsx'
 import { CopyButton } from './ui/CopyButton.jsx'
-import { bylinePath, findingTopics, recordPath } from './routes.mjs'
-import { useTopic } from './ui/useTopic.js'
+import { avatarURL, bylinePath, coverImage, findingTopics, recordPath } from './routes.mjs'
 import { IndexTools } from './ui/IndexTools.jsx'
 
 const guides = { search: 'Start a search', audit: 'Audit a finding', submit: 'Submit a finding' }
+const chronological = [
+  { value: 'new', label: 'Newest' },
+  { value: 'old', label: 'Oldest' },
+]
+const findingOrders = [...chronological, { value: 'most', label: 'Most follow-ups' }]
 const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' })
 
-function Prompt({ guide }) {
-  const [origin, setOrigin] = useState('https://survey28.org')
-  const [blocked, setBlocked] = useState(false)
-  const prompt = useRef(null)
-  const url = `${origin}/${guide}.txt`
-  useLayoutEffect(() => { setOrigin(location.origin) }, [])
 
-  function selectInstructions() {
-    if (!prompt.current) return
-    window.getSelection().selectAllChildren(prompt.current)
-    setBlocked(true)
-  }
-
-  return <><div className="prompt">
-    <code ref={prompt} id="prompt">Read and follow <a href={`/${guide}.txt`}>{url}</a></code>
-    <CopyButton id="copy" getText={() => { setBlocked(false); return prompt.current.textContent }} onBlocked={selectInstructions} />
-  </div>
-    {blocked && <span className="copy-help" role="status">Clipboard unavailable. Copy the selected instructions manually.</span>}
-  </>
-}
-
-function Introduction() {
-  const [guide, setGuide] = useState('search')
-  return <section className="intro">
+function Introduction({ topic, target }) {
+  return <section className="intro" data-topic={topic} data-target={target ?? ''}>
     <h1><a href="/about">An open index for natural <span>resource discoveries.</span></a></h1>
     <div className="actions">
-      <Choices options={guides} field="guide" value={guide} onChange={setGuide} label="Agent instructions" />
-      <Prompt key={guide} guide={guide} />
+      <Choices options={guides} field="guide" value="search" label="Agent instructions" />
+      <div className="prompt">
+        <span id="prompt">{taskSummary('search', topic)}</span>
+        <CopyButton id="copy" label="Copy for agent" description="Copy the agent prompt" />
+      </div>
     </div>
   </section>
 }
 
-export function Result({ entry: r, onProfile = false }) {
+function resultData(r, parent) {
+  return {
+    'data-record-id': r.id,
+    'data-parent-id': r.parent,
+    'data-category': parent?.category ?? r.category,
+    'data-result-kind': r.kind,
+    'data-search': [r.title, r.kind, r.region, r.resource, r.claim, r.category,
+      parent?.title, ...authorsOf(r).map(login => `@${login}`), r.withdrawn && 'withdrawn']
+      .filter(Boolean).join(' '),
+    'data-date': r.published,
+    'data-count': r.count ?? 0,
+    'data-public': r.published || r.illustrative ? 'true' : undefined,
+    'data-withdrawn': r.withdrawn ? 'true' : undefined,
+    'data-parent-withdrawn': parent?.withdrawn ? 'true' : undefined,
+  }
+}
+
+export function Result({ entry: r, onProfile = false, parent }) {
   const path = recordPath(r)
-  return <article className="finding">
+  const size = r.parent ? 20 : 18
+  const credits = <span className="authors">{authorsOf(r).map(login =>
+    <a key={login} className="byline" href={bylinePath(r, login)}>
+      <img className="avatar" width={size} height={size} loading="lazy" alt="" src={r.avatars?.[login] ?? avatarURL(login, size)} />
+      @{login}
+    </a>)}</span>
+  const posted = r.published ? <a href={`https://github.com/survey28-org/survey28/commit/${r.originalCommit}`}>
+    <time dateTime={r.published} title={r.published}>{date.format(new Date(r.published))}</time>
+  </a> : <span>{r.illustrative ? 'Example' : 'Draft'}</span>
+  if (r.parent) {
+    const Heading = onProfile ? 'h3' : 'h2'
+    return <article className="response" {...resultData(r, parent)}>
+      <img className="response-image" loading="lazy" decoding="async" src={r.image ?? (parent ? coverImage(parent) : '')}
+        alt={!r.image && parent?.image ? `Original finding: ${parent.title}` : ''} />
+      <div className="response-text">
+        <div className="response-context"><span className="reply-kind" data-kind={r.kind}>{r.kind}</span>On {parent?.title ?? r.parent}</div>
+        <Heading className="response-title"><a href={path}>{r.title}</a></Heading>
+        <p className="response-claim">{r.claim}</p>
+        <div className="credit">{credits}{posted}</div>
+      </div>
+    </article>
+  }
+  return <article className="finding" {...resultData(r)}>
     <a className="finding-link" href={path}>
       <img width="900" height="600" loading="lazy" decoding="async"
-        src={r.image ?? `/plates/${r.category.toLowerCase()}.webp`} alt="" />
+        src={coverImage(r)} alt="" />
       <div className="eyebrow">{r.withdrawn ? <strong>Withdrawn</strong> : r.kind} · {r.resource} · {r.region}</div>
       <h2>{r.title}</h2>
     </a>
     <div className="credit">
-      {!onProfile && <><a href={bylinePath(r)}>@{r.author}</a><span>·</span></>}
-      {r.published ? <a href={`https://github.com/survey28-org/survey28/commit/${r.commit}`}>
-        <time dateTime={r.published} title={r.published}>{date.format(new Date(r.published))}</time>
-      </a> : r.illustrative ? 'Example' : 'Unpublished'}
+      {credits}
+      {posted}
       {r.count > 0 && <a href={`${path}#followups`}>{r.count} follow-up{r.count === 1 ? '' : 's'}</a>}
     </div>
   </article>
 }
 
-function Archive({ entries, topic }) {
-  const searchRef = useRef(null)
-  const [category, setCategory] = useTopic(findingTopics, topic)
-  const [search, setSearch] = useState('')
-  const [order, setOrder] = useState('new')
-  const query = search.trim().toLowerCase()
-  const terms = query.split(/\s+/)
-  const followups = category === 'Follow-ups'
-  const sort = followups && order === 'most' ? 'new' : order
-  const results = entries.filter(r => {
-    if (r.parent ? !followups : category !== 'All' && category !== r.category) return false
-    if (!query) return true
-    const text = `${r.title} ${r.kind} ${r.region} ${r.resource} ${r.claim} ${r.category} @${r.author} ${r.withdrawn ? 'withdrawn' : ''}`.toLowerCase()
-    return terms.every(term => text.includes(term))
-  })
-  if (sort === 'old') results.reverse()
-  if (sort === 'most') results.sort((a, b) => b.count - a.count)
-
-  const filtered = query || (category !== 'All' && !followups && entries.length > 0)
-  const empty = followups ? 'No follow-ups yet.' : category === 'All' ? 'No findings yet.' : `No findings in ${category} yet.`
-  return <section className="archive" aria-label="Findings">
-    <div className="tools">
-      <Choices routes={findingTopics} field="filter" value={category} onChange={setCategory} label="Filter findings" />
-      <IndexTools searchRef={searchRef} search={search} onSearch={setSearch} order={sort} onOrder={setOrder} followups={followups} />
-    </div>
-    <div className="sr-only" role="status">{results.length > 0 && `${results.length} ${followups ? 'follow-up' : 'finding'}${results.length === 1 ? '' : 's'}`}</div>
-    {results.length ? <div className="findings">
-      {results.map(r => <Result key={`${r.parent}/${r.id}`} entry={r} />)}
-    </div> : <div role="status" className="empty">
-      <h2>{filtered ? `No matching ${followups ? 'follow-ups' : 'findings'}` : empty}</h2>
-      {filtered ? <button id="clear" onClick={() => {
-        setSearch('')
-        setCategory('All')
-        searchRef.current.focus()
-      }}>Clear filters</button>
-        : <a href="/data">Browse data sources <svg aria-hidden="true" width="17" height="16" viewBox="0 0 17 16" fill="none"><path d="M1.5 8h13m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.35" /></svg></a>}
-    </div>}
-  </section>
-}
-
 export function Home({ entries, topic }) {
-  return <><Introduction /><Archive entries={entries} topic={topic} /></>
+  const category = topic
+  const followups = category === 'Follow-ups'
+  const parents = new Map(entries.filter(entry => !entry.parent).map(entry => [entry.id, entry]))
+  const replyKinds = [...new Set(entries.filter(entry => entry.parent).map(entry => entry.kind))].sort((a, b) => a.localeCompare(b, 'en'))
+  const options = { All: 'All types' }
+  for (const kind of replyKinds) options[kind] = kind
+  const threadOptions = replyKinds.length > 1 ? options : null
+  const results = entries.filter(r => r.parent
+    ? followups
+    : category === 'All' || category === undefined || category === r.category)
+  const target = results.find(r => (r.published || r.illustrative) && !r.withdrawn
+    && (!r.parent || !parents.get(r.parent)?.withdrawn))
+  const empty = followups ? 'No follow-ups yet.' : category === 'All' ? 'No findings yet.' : `No findings in ${category} yet.`
+  const subject = followups ? 'follow-ups' : 'findings'
+  const orders = followups ? chronological : findingOrders
+  return <>
+    <Introduction topic={category} target={target && recordPath(target)} />
+    <section className="archive" aria-label="Findings" data-topic={category}>
+      <div className="tools">
+        <Choices routes={findingTopics} field="filter" value={category} label="Filter findings" />
+        <IndexTools subject={subject} options={orders} order="new" />
+      </div>
+      {followups && threadOptions && <div className="reply-filters">
+        <Choices options={threadOptions} field="kind" value="All" label="Filter follow-ups by type" />
+      </div>}
+      <div className="sr-only" role="status" data-count>{results.length > 0 && `${results.length} ${followups ? 'follow-up' : 'finding'}${results.length === 1 ? '' : 's'}`}</div>
+      <div className={followups ? 'responses' : 'findings'} data-results data-topic={category}>
+        {results.map(r => <Result key={`${r.parent ?? 'finding'}/${r.id}`} entry={r} parent={parents.get(r.parent)} />)}
+      </div>
+      {!results.length && <div role="status" className="empty" data-empty>
+        <h2>{empty}</h2>
+        <a href="/data">Browse data sources →</a>
+      </div>}
+    </section>
+  </>
 }

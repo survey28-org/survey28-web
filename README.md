@@ -1,6 +1,6 @@
 # Survey 28 web
 
-**The local-first index for Survey 28 research.**
+**The website for [Survey 28](https://survey28.org), an open index for natural resource discoveries.**
 
 This repository builds a static, source-linked index from the adjacent [`survey28`](https://github.com/survey28-org/survey28) research repository. It has no database and no hosted inference. Keep the sibling checkout structure intact:
 
@@ -9,7 +9,7 @@ survey28/
 survey28-web/
 ```
 
-The repositories and deployment remain private until the first reproducible investigation is approved. Nothing here assumes that `survey28.org` is live.
+The public index starts empty. Only records merged into the research repository appear on the site. Studio examples are for local development only.
 
 ## Local setup
 
@@ -32,7 +32,7 @@ For local-only layout and type comparisons, run the studio after `npm ci`:
 npm run studio
 ```
 
-It listens only on `http://127.0.0.1:8792`. The root shows illustrative findings and a sample contributor profile. Open `/studio` for design controls. Examples are generated outside the deployable tree; their share links point to localhost.
+It listens only on `http://127.0.0.1:8792`. The root shows illustrative findings, with sample profiles at `/contributors`. Open `/studio` for design controls. Examples are generated outside the deployable tree; their share links point to localhost.
 
 Open `/identity` to see the Open wordmark and Ridge tab icon at actual sizes. Download the **GitHub PNG** for the organization’s profile settings; a local preview does not update GitHub. The lettering is outlined from Fredrick Brennan’s [Chomsky](https://www.dafont.com/chomsky.font).
 
@@ -49,26 +49,33 @@ A fine-grained token restricted to reading contents and pull requests for the re
 ## What the build does
 
 - The home page shows a grid of findings, with follow-ups in their own filter and on the original record.
-- Each finding has one address, `/<id>`. Append `.md` or `.json` for the evidence, withdrawal status and follow-ups. A topic has its own link, for example `/t/minerals` or `/data/minerals`.
-- `/contributors` lists authors and reviewers. Publishing a first finding or follow-up creates `/contributors/<github-login>` automatically. The deployment reads public GitHub names; without a display name the page uses the login.
+- Copy a research prompt from the home page to investigate the selected topic, audit the first eligible result or prepare a submission. A finding or expanded follow-up has its own targeted audit prompt.
+- [Frequently asked questions](https://survey28.org/faq) explains submission, shared credit and timestamps. Each finding links to the original commit, the current revision and the folder’s history. Credited authors can propose corrections using **Edit** without creating a follow-up.
+- Each finding has one address, `/<id>`. Append `.md` or `.json` for the evidence, withdrawal status and follow-ups. Topics use simple paths: `/targets`, `/core`, `/geophysics`, `/geochemistry`, `/imagery`, `/methods`, `/other` and `/followups`; the data directory uses `/data/targets`, `/data/core`, `/data/geophysics`, `/data/geochemistry`, `/data/imagery` and `/data/other`.
+- `/contributors` lists authors and reviewers by total contributions (findings plus follow-ups), highest first. Each author and co-author gets a profile at `/contributors/<github-login>` on their first contribution. The deployment reads public GitHub names; without a display name the page uses the login.
 - Share a finding or contributor profile from the top of its page. Copy the link, open a draft on X or use the device share sheet. Shared findings feature the reviewed figure or a category illustration. Withdrawn findings use the site artwork and a withdrawal notice.
-- To feature a reviewed figure, put a WebP in this repository under `public/figures/` mirroring the record path, e.g. `public/figures/findings/<id>.webp` or `public/figures/followups/<parent>/<id>.webp`. Prefer 3:2 images. Check rights, credit, sensitive details and embedded metadata first; describe the evidence in the record itself. Without a figure, the card uses an abstract category engraving, not a map of the study area. Research submissions remain text-only.
+- Findings come directly from the [research folder](https://github.com/survey28-org/survey28/blob/main/guides/submit.txt). Open a photograph or chart at full size, or follow any author to their contributor page. The cover is the submitted image, then the chart, otherwise an abstract category engraving.
+- Click an image to enlarge it without leaving the finding. Use the arrow keys to compare visuals and Escape to return.
+- On the Follow-ups tab, filter by type alongside search and date sorting. Select **All types** to remove the type filter without clearing the search.
+- Follow-ups show their own image or chart when available, otherwise the original finding’s cover. Under a finding, select the thumbnail to enlarge it, the avatar for the contributor’s profile, or the title to expand the reply. A follow-up permalink opens that reply directly.
+- **Copy reproduction prompt** gives an agent the research folder at the current revision, the expected result and instructions to review the files before asking permission to rerun the analysis. **Copy audit prompt** asks for an independent calculation. The JSON and Markdown exports include the file links and later follow-ups.
+- Open `/bc-indium` in the studio for a local example with source data, a chart and a reproducible comparison. It is not part of the public index.
 - Browse `/data` by resource, region or publisher. Copy one source or the filtered list for an agent. The same directory is available as plain text at `/data.txt` alongside the four workflow guides.
-- Unpublished local drafts can be previewed before committing. A pull-request preview fetches only research files from GitHub; a private repository returns unavailable without access.
-- The publication timestamp comes from first-parent git history, not frontmatter or filesystem time.
+- Local drafts can be previewed before committing. A pull-request preview fetches only research files from GitHub; a private repository returns unavailable without access.
+- First-parent Git history supplies the posted and updated times. JSON keeps the original `published` timestamp and `originalCommit`; `commit` and `github` identify the latest revision, including corrections to attachments. `updated` appears only after a change.
 - No contributor code is executed by the build or by pull-request checks.
 
 ## Repository map
 
 - `Home.jsx`, `Data.jsx` and `ui/` — findings, the source directory, filters, search and agent prompts.
 - `studio/` — local design comparisons. Put the optional `survey28-org-profile/` checkout alongside the two repositories to preview its `profile/README.md` with the **GitHub** control. No studio assets enter the deployment.
-- `client.jsx` — browser hydration entry point for the index and data directory.
+- `public/findings.js`, `public/directory.js` and `public/people.js` — progressively enhance server-rendered React pages without hydration.
 - `site.mjs` — static generation from `../survey28`, guide pages, records, and bundled client code.
 - `render.mjs` — Markdown rendering, page layout, source links, and record details.
 - `worker.mjs` — Cloudflare Worker route for `/pr/<number>` previews; it validates the proposed research record before rendering it.
-- `build.mjs` — clears and rebuilds `dist/`; `npm run build -- --production` also enforces publication history.
+- `build.mjs` — clears and rebuilds `dist/`; `npm run build -- --production` also requires a Git history for each record.
 - `public/` — checked-in static assets and headers; `dist/` is generated and ignored.
-- `test/publication.mjs` — publication and preview behavior tests.
+- `test/publication.mjs` — indexing, revisions and preview behavior tests.
 - `wrangler.jsonc` — Cloudflare Worker and custom-domain configuration.
 - `.github/workflows/deploy.yml` — public-only production deployment workflow.
 
@@ -82,14 +89,14 @@ npm run build -- --production
 
 The deployment workflow runs the research structural check, then `npm ci && npm test` here, and finally `npm run deploy`. Cloudflare serves `dist/` directly, with the Worker handling `/pr/<number>` and missing paths. The configured custom domain is `survey28.org`; registering a domain alone does not deploy this site.
 
-When both repositories are public:
+Deployment requires both repositories to be public:
 
 1. This repository's Actions secrets provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, scoped only to this Worker and its custom domain in the Survey 28 zone. Deployment credentials never enter pull-request code.
 2. The research repository's `WEB_DISPATCH_TOKEN` is a fine-grained token with Actions write access only to this repository. A validated `main` push or automated research merge requests `deploy.yml` on `main`.
 3. Run the **Deploy Survey 28** workflow from `main`, then check the root, guide pages, finding URLs, and pull-request previews. A failed publication can be retried from the workflow.
 
-The workflow checks out full research history because publication dates are derived from commits. Local preview credentials stay in ignored `.dev.vars`; the deployed Worker never receives them.
+The workflow checks out full research history because posted and updated dates are derived from commits. Local preview credentials stay in ignored `.dev.vars`; the deployed Worker never receives them.
 
 ## Licenses
 
-The software is [MIT licensed](LICENSE). Research and dataset terms are specified in the [research repository](https://github.com/survey28-org/survey28#licensing). Font files bundled under `public/fonts` and `studio/type` retain their individual type licenses; consult their accompanying notices before redistribution. Third-party reports, datasets, maps, and other evidence retain their publishers' terms.
+The software is [MIT licensed](LICENSE). Research and dataset terms are specified in the [research repository](https://github.com/survey28-org/survey28#licensing). Font files bundled under `public/fonts` and `studio/type` retain their individual type licenses; consult their accompanying notices before redistribution. The ornamental letters on About and FAQ were made with [Initiālis](https://github.com/azlen/initialis). Third-party reports, datasets, maps, and other evidence retain their publishers' terms.

@@ -1,4 +1,3 @@
-// Each login has already been validated against the submitting GitHub account.
 // Resolve public display names at deploy time, never during a visitor's request.
 export async function githubNames(logins, token) {
   const names = new Map()
