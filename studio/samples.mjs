@@ -32,14 +32,14 @@ export const samples = [
     claim: 'Holding out entire surveys separates seams between survey boundaries from structure in the gravity field.'
   },
   {
-    id: 'fraser-wells', source: 'bc-groundwater-wells-and-aquifers', category: 'Other', kind: 'Null result', resource: 'Groundwater', region: 'Fraser Valley',
+    id: 'fraser-wells', source: 'bc-groundwater-wells-and-aquifers', category: 'Water', kind: 'Null result', resource: 'Groundwater', region: 'Fraser Valley',
     image: '/studio/figures/wells.webp',
     coauthors: ['demo-vale'],
     title: 'The apparent seasonal gap between shallow and deep wells',
     claim: 'The difference in water levels disappears when both groups are restricted to wells observed in the same months.'
   },
   {
-    id: 'copper-tailings', source: 'usgs-national-mine-waste-inventory', category: 'Other', kind: 'Method', resource: 'Copper tailings', region: 'Western United States',
+    id: 'copper-tailings', source: 'usgs-national-mine-waste-inventory', category: 'Recovery', kind: 'Method', resource: 'Copper tailings', region: 'Western United States',
     image: '/studio/figures/copper.webp',
     title: 'Separating measured copper grades from inventory labels',
     reply: {
@@ -56,7 +56,7 @@ export const samples = [
     claim: 'A cluster of catchments ranks highly in both sample sets. The overlap warrants a check for duplicated samples before interpreting the pattern.'
   },
   {
-    id: 'bc-gas', source: 'bc-energy-regulator-data-centre', category: 'Other', kind: 'Reanalysis', resource: 'Natural gas', region: 'Northeastern British Columbia',
+    id: 'bc-gas', source: 'bc-energy-regulator-data-centre', category: 'Energy', kind: 'Reanalysis', resource: 'Natural gas', region: 'Northeastern British Columbia',
     image: '/studio/figures/production.webp',
     title: 'Production curves by completion year rather than calendar year',
     claim: 'Aligning wells by their first full month of production changes the comparison between early and late cohorts.'
@@ -74,7 +74,7 @@ export const samples = [
     claim: 'The source records describe ore processed at a mill more often than they describe the material left behind. Those fields cannot be used interchangeably.'
   },
   {
-    id: 'okanagan-wells', source: 'bc-groundwater-wells-and-aquifers', category: 'Other', kind: 'Method', resource: 'Groundwater', region: 'Okanagan Valley',
+    id: 'okanagan-wells', source: 'bc-groundwater-wells-and-aquifers', category: 'Water', kind: 'Method', resource: 'Groundwater', region: 'Okanagan Valley',
     image: '/studio/figures/okanagan.webp',
     title: 'A common baseline for long-running observation wells',
     claim: 'One seasonal median per well keeps the most frequently sampled stations from dominating the regional record.'
@@ -92,7 +92,7 @@ export const samples = [
     claim: 'Splitting the archive by drainage basin prevents samples from the same stream network appearing on both sides of a validation test.'
   },
   {
-    id: 'gas-reporting', source: 'bc-energy-regulator-data-centre', category: 'Other', kind: 'Method', resource: 'Natural gas', region: 'British Columbia',
+    id: 'gas-reporting', source: 'bc-energy-regulator-data-centre', category: 'Energy', kind: 'Method', resource: 'Natural gas', region: 'British Columbia',
     image: '/studio/figures/cohorts.webp',
     title: 'Distinguishing shut-in months from missing production data',
     claim: 'A comparison of reporting periods keeps unobserved months out of the zero-production count.'

@@ -18,7 +18,7 @@ export const markdown = text => md.render(text)
 
 const wordmark = `<a class="brand" href="/"><img src="/open.svg" width="110" height="40" alt="Survey 28"></a>`
 
-const defaultDescription = 'Use AI and public data to search for natural resources, check the evidence, and share what you find.'
+const defaultDescription = 'Share observations, data and ideas that help people find, understand and recover natural resources.'
 
 function socialMeta({ title, path, description, image, alt, article, profile }) {
   const url = origin + path
@@ -194,7 +194,8 @@ function researchBody(r, preview) {
   const sources = r.sources.map(url => `<li><a href="${esc(url)}" rel="noreferrer nofollow">${esc(url)}</a></li>`).join('')
   const formats = !r.parent && (r.published || r.illustrative)
     ? `<div class="files"><a href="/${r.id}.md">Markdown ↓</a><a href="/${r.id}.json">JSON ↓</a></div>` : ''
-  rows.push(row('Sources', `<ol>${sources}</ol>${formats}`))
+  if (sources) rows.push(row('Sources', `<ol>${sources}</ol>${formats}`))
+  else if (formats) rows.push(row('Download', formats))
   return rows.join('')
 }
 
@@ -218,8 +219,8 @@ export function detail(r, { preview, replies = [], parent } = {}) {
     add(r.image, r.imageCaption ?? r.figureCaption)
     if (r.imageCaption && r.figureCaption) add(attachmentPath(r, 'figure.webp'), r.figureCaption)
   }
-  const kind = r.parent ? `<span class="reply-kind" data-kind="${r.kind}">${r.kind}</span>` : r.kind
-  const eyebrow = `<span class="eyebrow">${kind} · ${r.category} · ${esc(r.resource)} · ${esc(r.region)}</span>`
+  const kind = r.parent ? `<span class="reply-kind" data-kind="${r.kind}">${r.kind}</span>` : esc(r.kind)
+  const eyebrow = `<span class="eyebrow">${kind} · ${r.category} · ${esc(r.resource)}${r.region ? ` · ${esc(r.region)}` : ''}</span>`
   const content = `<div class="paper-head">
       ${parent ? '' : eyebrow}
       <${tag}>${esc(r.title)}</${tag}>

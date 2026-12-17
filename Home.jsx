@@ -73,7 +73,7 @@ export function Result({ entry: r, onProfile = false, parent }) {
     <a className="finding-link" href={path}>
       <img width="900" height="600" loading="lazy" decoding="async"
         src={coverImage(r)} alt="" />
-      <div className="eyebrow">{r.withdrawn ? <strong>Withdrawn</strong> : r.kind} · {r.resource} · {r.region}</div>
+      <div className="eyebrow">{r.withdrawn ? <strong>Withdrawn</strong> : r.kind} · {r.resource}{r.region && ` · ${r.region}`}</div>
       <h2>{r.title}</h2>
     </a>
     <div className="credit">

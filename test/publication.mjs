@@ -61,30 +61,17 @@ Only a test.
 Compare the two public rows with the stated baseline.
 `
 
-test('public topic routes keep display labels, canonical paths and category plates', () => {
-  assert.deepEqual(Object.keys(findingTopics), [
-    'All', 'Targets', 'Core', 'Geophysics', 'Geochemistry', 'Imagery', 'Methods', 'Other', 'Follow-ups'
-  ])
-  assert.deepEqual(Object.values(findingTopics).map(route => route.path), [
-    '/', '/targets', '/core', '/geophysics', '/geochemistry', '/imagery', '/methods', '/other', '/followups'
-  ])
-  assert.deepEqual(Object.keys(dataTopics), [
-    'All', 'Targets', 'Core', 'Geophysics', 'Geochemistry', 'Imagery', 'Other'
-  ])
-  assert.deepEqual(Object.values(dataTopics).map(route => route.path), [
-    '/data', '/data/targets', '/data/core', '/data/geophysics', '/data/geochemistry', '/data/imagery', '/data/other'
-  ])
-  assert.equal(findingTopics.All.title, 'An open index for natural resource discoveries')
-  assert.equal(findingTopics['Follow-ups'].title, 'Follow-ups')
-  assert.equal(dataTopics.All.title, 'Data sources')
-  for (const category of ['Targets', 'Core', 'Geophysics', 'Geochemistry', 'Imagery', 'Methods', 'Other']) {
-    assert.match(platePath(category), /^\/plates\/(?:minerals|methods|energy|water|secondary)\.webp$/)
+test('resource filters lead to matching datasets and distinct cover art', () => {
+  for (const [category, plate] of [['Water', 'water'], ['Energy', 'energy'], ['Recovery', 'secondary']]) {
+    assert.equal(findingTopics[category].path, `/${category.toLowerCase()}`)
+    assert.equal(dataTopics[category].path, `/data${findingTopics[category].path}`)
+    assert.equal(platePath(category), `/plates/${plate}.webp`)
   }
 })
 
 test('finding IDs cannot shadow public pages or built-in studio and asset paths', () => {
   for (const id of [
-    'targets', 'core', 'geophysics', 'geochemistry', 'imagery', 'methods', 'other', 'followups',
+    'targets', 'core', 'geophysics', 'geochemistry', 'imagery', 'water', 'energy', 'recovery', 'methods', 'other', 'followups',
     'social', 'studio', 'identity', 'sharing', 'organization', 'research', 'web', 'files'
   ]) {
     assert.throws(() => parseRecord(`findings/${id}/finding.md`, text()), /reserved/)
@@ -95,15 +82,18 @@ test('finding IDs cannot shadow public pages or built-in studio and asset paths'
 test('one check per claim; ownership and manual review survive a different filename', () => {
   const first = parseRecord(path, text())
   assert.throws(() => parseRecord('findings/contributors/finding.md', text()), /reserved/)
-  assert.deepEqual(validateAddition(first, [], 'Author'), [])
+  assert.ok(validateAddition(first, [], 'Author').length)
+  const audit = parseRecord(follow, text({ kind: 'Audit', author: 'reader' }))
+  assert.deepEqual(validateAddition(audit, [first], 'reader'), [])
+  assert.ok(validateAddition({ ...audit, sensitive: true }, [first], 'reader').length)
   assert.throws(() => validateAddition(first, [], 'someone-else'))
   assert.throws(() => validateAddition(parseRecord('findings/other/finding.md', text()), [first], 'author'))
-  for (const extra of [{ sensitive: true }, { resource: 'Uranium' }]) {
-    assert.ok(validateAddition(parseRecord(path, text(extra)), [], 'author').length)
-  }
-  for (const extra of [{ sources: ['javascript:alert(1)'] }, { kind: 'Audit' }, { sensitive: 'false' }]) {
+  for (const extra of [{ sources: ['javascript:alert(1)'] }, { kind: 'Audit' }, { kind: '<b>data</b>' }, { sensitive: 'false' }]) {
     assert.throws(() => parseRecord(path, text(extra)))
   }
+  assert.ok(validateAddition({ ...audit, resource: 'Uranium' }, [first], 'reader').length)
+  assert.throws(() => parseRecord(follow, text({ kind: 'Observation' })))
+  assert.throws(() => parseRecord(follow, text({ kind: 'Audit', sources: undefined })))
   const withdrawal = parseRecord(follow, text({ kind: 'Withdrawal', author: 'reader' }))
   assert.throws(() => validateAddition(withdrawal, [], 'reader'))
   assert.throws(() => validateAddition(withdrawal, [first], 'reader'))
@@ -159,6 +149,28 @@ test('contributors keep one shareable profile per login, including reviewers wit
   assert.match(reader, /href="https:\/\/github.com\/Reader"/)
   assert.match(reader, /href="\/archive-comparison#followup-new-audit"/)
   assert.doesNotMatch(reader, /class="finding-link"/)
+})
+
+test('an unexplained observation can be checked and shared without code, a place or an external link', () => {
+  const note = `---
+{"title":"Copper in the rinse water","claim":"The second rinse left a blue residue. Its composition is unknown.","author":"reader","resource":"Copper","sensitive":false}
+---
+## Evidence
+The residue appeared only in the second of three trays.
+
+## Method
+I compared the trays after drying. Repeat with unused trays as a control.`
+  const record = parseRecord(path, note)
+  assert.ok(validateAddition(record, [], 'reader').length)
+  const entry = { ...record, published: '2026-02-01', originalCommit: 'abc123', commit: 'abc123' }
+  const html = findingPage(entry, [])
+  const { markdown, json } = findingFormats(entry, [])
+  assert.match(html, /Repeat with unused trays/)
+  assert.match(html, /href="\/archive-comparison.json"/)
+  assert.doesNotMatch(html + markdown, /undefined|reproduce\.py|Copy reproduction prompt|## Sources|>Sources</)
+  assert.equal(JSON.parse(json).reproduction, undefined)
+  assert.throws(() => parseRecord(path, note.split('## Method')[0]), /Method/)
+  assert.throws(() => parseRecord(path, note.replace('## Evidence', '## Notes')), /Evidence/)
 })
 
 test('a shared finding keeps its original credit and date while corrected evidence tracks the latest folder revision', async t => {
@@ -218,11 +230,19 @@ test('build an empty index, add a local draft, then publish its withdrawal witho
   assert.match(page('index'), /No findings yet/)
   assert.match(page('index'), /name="twitter:card" content="summary_large_image"/)
   assert.match(page('index'), /property="og:image" content="https:\/\/survey28\.org\/social\/index\.jpg"/)
-  // A script is required but never interpreted, including HTML-looking strings.
+  const dir = 'findings/archive-comparison'
+  add(path, { category: 'Recovery', kind: 'Archive inventory', region: undefined, sources: undefined })
+  await build(root, out)
+  assert.match(page('recovery'), /Archive inventory · Groundwater/)
+  assert.doesNotMatch(page('archive-comparison'), /Copy reproduction prompt|Reproduce ↓/)
+  assert.match(page('data/recovery'), /National Mine Waste Inventory/)
+  writeFileSync(join(root, dir, 'requirements.txt'), 'pillow==12.1.1\n')
+  await assert.rejects(build(root, out), /requirements\.txt requires reproduce\.py/)
+  rmSync(join(root, dir, 'requirements.txt'))
+  // Optional scripts must match their metadata and are never interpreted.
   add(path, { pythonVersion: '3.12' })
   await assert.rejects(build(root, out), /reproduce\.py/)
   const script = 'print("</code></pre><script>alert(1)</script>")\n'
-  const dir = 'findings/archive-comparison'
   writeFileSync(join(root, dir, 'reproduce.py'), script)
   writeFileSync(join(root, dir, 'measurements.csv'), 'year,value\n2020,4\n2021,5\n')
   await build(root, out)

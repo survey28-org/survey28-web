@@ -12,7 +12,7 @@ const plates = Object.freeze({
   Minerals: '/plates/minerals.webp',
   Water: '/plates/water.webp',
   Energy: '/plates/energy.webp',
-  Secondary: '/plates/secondary.webp',
+  Recovery: '/plates/secondary.webp',
   Methods: '/plates/methods.webp',
   Targets: '/plates/minerals.webp',
   Core: '/plates/minerals.webp',

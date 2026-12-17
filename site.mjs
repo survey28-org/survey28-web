@@ -16,7 +16,7 @@ import { origin, findingTopics, dataTopics, recordPath, contributorPath } from '
 
 export const indexCard = {
   ...findingTopics.All,
-  description: 'Search public data with AI, check a finding or share your own research on minerals, water and energy.',
+  description: 'Explore observations, datasets, methods and open questions about how to find, understand and recover natural resources.',
   image: '/social/index.jpg', alt: 'Survey 28 above an engraved mountain range in oxide and white.'
 }
 
@@ -147,7 +147,7 @@ export function findingFormats(record, replies, base = origin) {
   const data = { ...withURL(record), withdrawn, followups: replies.map(withURL) }
   const markdown = [data, ...data.followups].map(entry => [
     `# ${entry.withdrawn ? 'Withdrawn: ' : ''}${entry.title}`,
-    `${entry.kind} · ${entry.resource} · ${entry.region} · @${authorsOf(entry).join(', @')}`,
+    [entry.kind, entry.resource, entry.region, `@${authorsOf(entry).join(', @')}`].filter(Boolean).join(' · '),
     entry.published && `Posted ${entry.published}${entry.updated ? ` · Updated ${entry.updated}` : ''}`,
     entry.url, entry.github && `[Research folder at ${entry.commit}](${entry.github})`, entry.claim,
     entry.imageCaption && `![${entry.imageCaption}](${entry.files['image.webp']})`,
@@ -155,7 +155,7 @@ export function findingFormats(record, replies, base = origin) {
     linkedBody(entry.body, entry.files),
     entry.reproduction && `In \`${entry.reproduction.directory}\` after reviewing the code and dependencies in a sandbox: \`${entry.reproduction.command}\``,
     Object.entries(entry.files).map(([name, url]) => `- [${name}](${url})`).join('\n'),
-    '## Sources', entry.sources.map(url => `- ${url}`).join('\n')
+    entry.sources.length && '## Sources', entry.sources.map(url => `- ${url}`).join('\n')
   ].filter(Boolean).join('\n\n')).join('\n\n---\n\n')
   return { markdown: markdown + '\n', json: JSON.stringify(data, null, 2) + '\n' }
 }

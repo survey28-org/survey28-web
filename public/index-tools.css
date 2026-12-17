@@ -35,7 +35,7 @@
   width: 14px; height: 14px; background: currentColor; mask: url(/check.svg) center / contain no-repeat;
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(var(--enter, -3px)) } }
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .index-tools { width: 100%; padding: 14px 0; border-bottom: 1px solid var(--line) }
   .index-tools__search { margin-right: auto }
 }
