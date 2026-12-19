@@ -79,10 +79,9 @@ test('finding IDs cannot shadow public pages or built-in studio and asset paths'
   assert.doesNotThrow(() => parseRecord('findings/field-notes/finding.md', text()))
 })
 
-test('one check per claim; ownership and manual review survive a different filename', () => {
+test('ownership, duplicate checks and sensitive review survive a different filename', () => {
   const first = parseRecord(path, text())
   assert.throws(() => parseRecord('findings/contributors/finding.md', text()), /reserved/)
-  assert.ok(validateAddition(first, [], 'Author').length)
   const audit = parseRecord(follow, text({ kind: 'Audit', author: 'reader' }))
   assert.deepEqual(validateAddition(audit, [first], 'reader'), [])
   assert.ok(validateAddition({ ...audit, sensitive: true }, [first], 'reader').length)
@@ -161,7 +160,6 @@ The residue appeared only in the second of three trays.
 ## Method
 I compared the trays after drying. Repeat with unused trays as a control.`
   const record = parseRecord(path, note)
-  assert.ok(validateAddition(record, [], 'reader').length)
   const entry = { ...record, published: '2026-02-01', originalCommit: 'abc123', commit: 'abc123' }
   const html = findingPage(entry, [])
   const { markdown, json } = findingFormats(entry, [])

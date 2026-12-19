@@ -24,7 +24,7 @@ Yes. With their permission, include each co-author’s GitHub username in your s
 
 ## Are findings verified?
 
-No. A person reviews each finding for credit, safety and whether others can check the evidence. Inclusion in the index isn’t an endorsement.
+No. Most submissions appear automatically after checks for authorship, formatting, duplicates and sensitive material. A maintainer reviews flagged submissions. Anyone can check the evidence and post a follow-up.
 
 ## How do I correct a finding?
 
