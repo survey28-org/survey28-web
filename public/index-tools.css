@@ -7,7 +7,7 @@
 .index-tools__search-icon { flex: none; margin-left: 10px; width: 17px; height: 17px }
 .index-tools__search input { min-width: 0; flex: 1; height: 100%; padding: 0 7px; color: var(--ink); outline: none; caret-color: var(--accent) }
 .index-tools__search input::placeholder { color: var(--dim); opacity: 1 }
-.index-tools__search input::-webkit-search-cancel-button { appearance: none }
+.index-tools__search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none }
 .index-tools__clear { display: grid; flex: none; place-items: center; width: 26px; height: 26px; margin-right: 4px; color: var(--dim); animation: reveal var(--motion) }
 .index-tools__clear:is(:hover, :focus-visible) { color: var(--ink); background: var(--row-highlight) }
 .index-tools__sort, .share { position: relative; flex: none }

@@ -6,6 +6,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Home } from './Home.jsx'
 import { Data } from './Data.jsx'
+import { ApiGuide, Catalog } from './Catalog.jsx'
 import { Contributors, Profile } from './Contributors.jsx'
 import { githubNames } from './github-names.mjs'
 import { authorsOf, validateAddition } from '../survey28/lib/records.mjs'
@@ -75,8 +76,13 @@ export function indexEntry(record, replies = []) {
   }
 }
 
+const scripts = new Map([
+  [Home, 'findings.js'], [Data, 'directory.js'], [Contributors, 'people.js'],
+  [Catalog, 'catalog.js'], [ApiGuide, 'api.js']
+])
+
 function interactive(Page, props) {
-  const module = Page === Home ? 'findings.js' : Page === Data ? 'directory.js' : 'people.js'
+  const module = scripts.get(Page)
   const script = Page === Contributors && !props.contributors?.length
     ? ''
     : `<script type="module" src="/${module}"></script>`
@@ -206,7 +212,9 @@ export async function build(root, out, production = false) {
   const guides = new URL('../survey28/guides/', import.meta.url)
   for (const name of ['search','submit','audit','llms','data']) {
     const guide = readFileSync(new URL(name + '.txt', guides), 'utf8')
-    save(name + '.txt', guide)
+    save(name + '.txt', name === 'llms'
+      ? `${guide.trimEnd()}\n\nUse the [data API guide](./data/api.txt) to search publisher metadata, inspect regional observations and pin a GeoParquet release. [OpenAPI](https://api.survey28.org/openapi.json)\n`
+      : guide)
     if (name === 'data') {
       const props = directory(guide)
       for (const [topic, route] of Object.entries(dataTopics)) {
@@ -216,6 +224,15 @@ export async function build(root, out, production = false) {
         save(route.path.slice(1) + '.html', layout(card.title, interactive(Data, { ...props, topic }), 'data', card, { indexTools: true }))
       }
     }
+  }
+  const apiGuide = readFileSync('api.txt', 'utf8')
+  save('data/api.txt', apiGuide)
+  for (const [path, Page, title, description, props] of [
+    ['/data/catalog', Catalog, 'Dataset catalog', 'Search natural resource datasets by topic, region and publisher. Inspect release metadata, regional observations and GeoParquet downloads.', {}],
+    ['/data/api', ApiGuide, 'Data API guide', 'Search metadata, request regional observations and download versioned GeoParquet files with the free Survey 28 API.', { html: markdown(apiGuide.slice(apiGuide.indexOf('\n'))) }]
+  ]) {
+    const card = { ...indexCard, path, title, description }
+    save(path.slice(1) + '.html', layout(title, interactive(Page, props), 'data', card, { indexTools: true }))
   }
   for (const [page, title, description] of [
     ['about', 'About Survey 28', 'How much more could we find if anyone could use AI to search decades of public geological observations?'],
@@ -244,10 +261,10 @@ export async function build(root, out, production = false) {
     }
     save(r.id + '.html', findingPage(r, replies))
   }
-  for (const entry of ['public/findings.js', 'public/directory.js', 'public/people.js']) {
+  for (const script of scripts.values()) {
     buildSync({
-      entryPoints: [entry],
-      outfile: join(out, entry.slice(entry.lastIndexOf('/') + 1)),
+      entryPoints: [join('public', script)],
+      outfile: join(out, script),
       bundle: true,
       format: 'esm',
       platform: 'browser',

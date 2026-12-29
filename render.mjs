@@ -71,6 +71,8 @@ ${card ? socialMeta(card) : ''}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/newsreader.woff2">
 <link rel="stylesheet" href="/site.css">
 ${tools ? '<link rel="stylesheet" href="/index-tools.css">' : ''}
+${current === 'data' ? `<link rel="stylesheet" href="/data.css">
+<link rel="service-desc" type="application/json" href="https://api.survey28.org/openapi.json">` : ''}
 </head><body id="top">
 <header>${wordmark}
 <nav aria-label="Main">${nav}<a href="${repo}">GitHub</a></nav></header>
@@ -78,6 +80,7 @@ ${tools ? '<link rel="stylesheet" href="/index-tools.css">' : ''}
 <footer>
   <nav aria-label="Footer">
     <a href="${repo}/blob/main/README.md#licensing">Licenses</a>
+    <a href="/data/api">Data API</a>
     <a href="mailto:hello@survey28.org">hello@survey28.org</a>
   </nav>
 </footer>

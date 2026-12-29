@@ -1,0 +1,134 @@
+.data-heading, .data-heading nav, .data-links, .dataset-files {
+  display: flex; align-items: center; flex-wrap: wrap;
+}
+.data-heading {
+  justify-content: space-between; gap: 4px 18px; margin: 22px 0 18px;
+  box-shadow: inset 0 -1px var(--line);
+}
+.data-heading nav { gap: 0 clamp(16px, 2vw, 28px); color: var(--dim) }
+.data-heading nav, .data-heading h1 { font: 455 clamp(22px, 2.25vw, 29px)/1.12 var(--serif); letter-spacing: -.024em }
+.data-heading nav a { display: flex; align-items: center; min-height: 48px; padding-top: 4px }
+.data-heading nav a:hover { color: var(--oxide); text-decoration: none }
+.data-heading [aria-current] { box-shadow: inset 0 -2px var(--oxide); color: var(--ink) }
+.data-links { gap: 0 18px; font-size: 13px; font-weight: 500 }
+.data-links a { display: inline-flex; align-items: center; min-height: 36px }
+.data-links a:hover, .dataset-files a:hover, .catalog-notice a, .catalog-notice button { color: var(--oxide) }
+
+#catalog-index .tools { box-shadow: none }
+#catalog-index .choices { --button-height: 40px }
+#catalog-index .choices small { margin-left: 3px; font: 11px/1.4 var(--mono) }
+#catalog-index .index-tools {
+  display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  padding: 0; border: none; margin-top: 14px; gap: 14px;
+}
+#catalog-index :is(.index-tools__search, select) { width: 100%; min-width: 0; margin: 0 }
+#catalog-index select {
+  padding: 0 8px; height: var(--control-height); box-shadow: 0 0 0 1px var(--line);
+  text-overflow: ellipsis; background: var(--paper);
+}
+#catalog-index select:disabled { color: var(--dim); cursor: default }
+#catalog-index select:enabled:hover { box-shadow: 0 0 0 1px var(--dim) }
+#clear-filters { padding-inline: 5px; min-height: var(--control-height); display: grid; place-items: center }
+.catalog-note { color: var(--dim); font-size: 13px; margin: 14px 0 }
+.catalog-notice:not(:empty) { margin: 16px 0; font-size: 14px; overflow-wrap: anywhere }
+.catalog-notice :is(a, button) { margin-left: 8px; min-height: 36px; text-decoration: underline; text-underline-offset: 3px }
+#catalog-index .empty a { margin-inline: 10px }
+.catalog-more { display: block; margin: 16px auto 0; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 500 }
+.catalog-more:is(:hover, :focus-visible) { background: var(--row-highlight); color: var(--oxide) }
+.dataset-table :is(th, td) { overflow-wrap: anywhere }
+.dataset-table .dataset-topic { width: 14% }
+.dataset-table .dataset-region { width: 19% }
+.dataset-table .dataset-access { width: 196px }
+.dataset-table .source :is(td, th) { padding: 11px 12px }
+.dataset-table .source th > a { display: block; color: var(--ink); font-size: 14px; font-weight: 530 }
+.dataset-table .source th > a:is(:hover, :focus-visible), .dataset-table td a { color: var(--oxide) }
+.dataset-table .source span { display: block; margin-top: 3px; font-size: 12px }
+.dataset-table .source .dataset-context { display: none }
+.dataset-table .source a:focus-visible { outline-offset: 3px }
+
+#dataset { font-size: 14px }
+#dataset .paper-head h2 { font-size: clamp(27px, 3vw, 36px); line-height: 1.08; letter-spacing: -.028em }
+#dataset .claim, #methodology { white-space: pre-line }
+#dataset section.paper-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); column-gap: 18px }
+#dataset h3 { grid-row: 1 / 3; margin: 0 }
+#dataset table { width: 100%; font-size: 13px }
+#dataset th, #dataset td { vertical-align: top }
+#dataset table code { font-size: 12px }
+#dataset #fields table { table-layout: fixed }
+#fields thead th:first-child { width: 26% }
+#fields thead th:nth-child(2) { width: 14% }
+.dataset-files { gap: 2px 18px; font-size: 13px; font-weight: 500 }
+.dataset-files a { display: inline-flex; align-items: center; min-height: 38px }
+.dataset-files a:first-child { color: white; background: var(--oxide); padding: 0 14px }
+.dataset-files a:first-child:hover { background: color-mix(in srgb, var(--oxide) 88%, black); text-decoration: none }
+#copy-citation { padding: 0; background: none; color: var(--ink) }
+#copy-citation:hover { color: var(--oxide) }
+#provenance { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; margin: 18px 0 0; font-size: 13px }
+#provenance dt { color: var(--dim) }
+#provenance dd, #methodology { margin: 0 }
+#dataset summary { width: fit-content; cursor: pointer; font-weight: 500 }
+#dataset summary:hover, #versions [aria-current] { color: var(--oxide) }
+#versions ol { padding: 0; margin: 10px 0 0; list-style: none; font-size: 13px }
+#versions li { padding: 6px 0; color: var(--dim) }
+#versions a { font: 13px var(--mono); text-decoration: underline }
+.sample { overflow: auto; margin-top: 16px; max-height: 440px }
+.sample:empty { display: none }
+.sample th { min-width: 120px; font: 12px/1.5 var(--mono) }
+.sample thead th { position: sticky; top: 0 }
+
+.api-guide { max-width: 790px; margin: 26px auto 0; overflow-wrap: anywhere }
+.api-guide h2 { margin: 26px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 26px; letter-spacing: -.02em }
+.api-guide ul { padding-left: 20px }
+.api-example { display: flex; align-items: flex-start; background: var(--wash) }
+.api-example pre { flex: 1; margin: 0; padding: 14px; min-width: 0; overflow: auto }
+.api-example .copy-button { margin: 6px; background: none; color: var(--ink); padding: 0 10px }
+.api-example .copy-button:is(:hover, :focus-visible) { background: var(--row-highlight); color: var(--oxide) }
+.api-example code:not(.language-python) { white-space: pre-wrap }
+.api-example code { font-size: 12px }
+.api-example + .data-links { margin-top: 6px }
+@media (max-width: 900px) {
+  .dataset-table :is(.dataset-topic, .dataset-region) { display: none }
+  .dataset-table .source .dataset-context { display: block; font: 11px/1.5 var(--mono) }
+  #dataset section.paper-row { display: block }
+  #dataset h3 { margin-bottom: 10px }
+}
+@media (max-width: 740px) {
+  .data-heading { margin: 14px 0 12px }
+  .data-heading nav a { min-height: 44px }
+  .data-links a, .dataset-files a { min-height: 44px }
+  #catalog-index .index-tools { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; margin-top: 10px }
+  #catalog-index .index-tools__search { grid-column: 1 / -1 }
+  #catalog-index .choices { --button-height: 48px; --gutter: 7px; font-size: 13px }
+  #catalog-index .tools { gap: 8px }
+  #catalog-index .tools .copy-button { width: 42px; min-height: 42px }
+  #catalog-index .tools .copy-button span { font-size: 0; gap: 0 }
+  .dataset-table .dataset-access { width: 155px }
+  .dataset-table .source td { font-size: 12px }
+  #dataset summary { display: list-item; padding: 10px 0 }
+  #dataset details.paper-row { padding-block: 6px }
+  .api-guide { margin-top: 16px; font-size: 14px }
+  .api-guide h2 { font-size: 23px }
+}
+@media (max-width: 555px) {
+  .data-heading { box-shadow: none; display: block; margin: 10px 0 }
+  .data-heading nav { box-shadow: inset 0 -1px var(--line); gap: 0 clamp(12px, 4.5vw, 20px) }
+  .data-heading nav, .data-heading h1 { font-size: clamp(18px, 5.6vw, 23px) }
+  .data-heading .data-links { font-size: 12px }
+  #catalog-index .choices { --gutter: 6px; font-size: 12px }
+  #catalog-index .choices small { display: block; margin: 0 }
+  .catalog-note { margin-block: 12px; font-size: 12px }
+  .dataset-table .dataset-access { width: 112px }
+  .dataset-table .source :is(th, td), .dataset-table thead th { padding: 9px 8px }
+  .dataset-table .source th > a { font-size: 13px }
+  .dataset-table .source span { font-size: 11px }
+  #dataset :is(.record-actions, .record-actions a) { font-size: 12px }
+  #dataset .record-actions .copy-button { padding-inline: 8px; font-size: 12px }
+  #dataset .record-actions { display: flex }
+  #dataset table, #dataset table code { font-size: 12px }
+  #dataset #fields :is(th, td) { padding: 7px 5px }
+  #fields thead th:first-child { width: 30% }
+  #fields thead th:nth-child(2) { width: 17% }
+  .api-example { flex-direction: column-reverse; gap: 0 }
+  .api-example pre { width: 100%; padding: 2px 12px 12px }
+  .api-example .copy-button { margin: 0 2px; align-self: flex-end; min-height: 44px }
+}
