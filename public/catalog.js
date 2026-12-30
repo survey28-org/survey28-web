@@ -170,7 +170,7 @@ function qualifiers(context) {
       const name = key.slice(6)
       const end = context[`last_${name}`]
       if (end != null) {
-        const label = name === 'year' ? 'survey year' : name.replaceAll('_', ' ')
+        const label = name === 'year' && context.report_year != null ? 'collection year' : name.replaceAll('_', ' ')
         parts.push(value === end ? `${label}: ${value}` : `${label}s: ${value}–${end}`)
         continue
       }
