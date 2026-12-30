@@ -53,7 +53,7 @@ async function load(url, notice, display, { signal, loading = 'Loading…', fail
   signal?.addEventListener('abort', cancel, { once: true })
   let response, result
   try {
-    response = await fetch(url, { signal: controller.signal, redirect: 'error' })
+    response = await fetch(url, { signal: controller.signal, redirect: 'error', cache: 'no-cache' })
     result = await response.json()
   } catch {
     // Network failures and non-JSON gateway responses share the same recovery action.
