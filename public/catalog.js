@@ -160,6 +160,26 @@ function fieldLabel(key, unit) {
   return unit && unit !== name ? `${label} (${unit})` : label
 }
 
+// Pair only the endpoints of the same clock. A publication date, a release
+// date and a drilling date can describe three different events in one cell.
+function qualifiers(context) {
+  const parts = []
+  for (const [key, value] of Object.entries(context)) {
+    if (key.startsWith('last_') && Object.hasOwn(context, `first_${key.slice(5)}`)) continue
+    if (key.startsWith('first_')) {
+      const name = key.slice(6)
+      const end = context[`last_${name}`]
+      if (end != null) {
+        const label = name === 'year' && context.report_year != null ? 'collection year' : name.replaceAll('_', ' ')
+        parts.push(value === end ? `${label}: ${value}` : `${label}s: ${value}–${end}`)
+        continue
+      }
+    }
+    parts.push(`${key.replaceAll('_', ' ')}: ${value}`)
+  }
+  return parts.join(' · ')
+}
+
 function showOverlaps({ signals, overlaps, bbox, pinned }) {
   const plots = signals.map((signal, i) => {
     const card = get('#signals').children[i]
@@ -204,9 +224,9 @@ function showOverlaps({ signals, overlaps, bbox, pinned }) {
       const { bbox, value, context } = signals[i].cells[id]
       const cell = row.insertCell()
       cell.append(element('strong', value ?? 'Not reported'))
-      const dimensions = Object.entries(context).map(([key, v]) => `${key.replaceAll('_', ' ')}: ${v}`)
-      if (dimensions.length) cell.append(element('span', dimensions.join(' · ')))
-      cell.append(element('span', `Cell ${id}`), element('span', bbox.join(', ')))
+      const dimensions = qualifiers(context)
+      if (dimensions) cell.append(element('span', dimensions))
+      cell.append(element('span', `ID: ${id}`), element('span', bbox.join(', ')))
     }
   }
   body.onpointerleave = () => highlight([])
@@ -253,8 +273,9 @@ function comparisonPanel(editArea) {
       if (dataset.fields.symbol && !selected.some(s => s.dataset.fields.symbol)) {
         symbol.value = get('select[name=assay]').value
       }
-      const field = fields.find(key => key.includes('median') && !key.includes('year'))
-        ?? ['reports', 'holes', 'records'].find(key => fields.includes(key)) ?? fields[0]
+      const field = ['holes', 'reports', 'records', 'mapped_km2', 'area_km2', 'trace_km']
+        .find(key => dataset.fields[key]?.unit)
+        ?? fields.find(key => key.includes('median') && !key.includes('year')) ?? fields[0]
       selected.push({ dataset, field })
       draw()
       if (selected.length >= 2) panel.scrollIntoView({ block: 'start' })

@@ -82,7 +82,7 @@
 .compare-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px }
 .compare-head h2 { font-size: 27px; letter-spacing: -.02em }
 .compare-head h3 { font-size: 23px }
-.compare-head > a, .compare-head .data-links a, .pick-signal { color: var(--oxide); font-weight: 500 }
+.compare-head .data-links a, .pick-signal { color: var(--oxide); font-weight: 500 }
 #copy-compare { color: var(--ink); background: none; padding-inline: 0 }
 #comparison p { color: var(--dim); margin: 4px 0 0 }
 #element-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; font-weight: 500 }
