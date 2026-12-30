@@ -1,0 +1,125 @@
+import React from 'react'
+import { Choices } from './ui/Choices.jsx'
+import { CopyButton } from './ui/CopyButton.jsx'
+import { DataNav } from './ui/DataNav.jsx'
+import { Search } from './ui/Search.jsx'
+
+export function ApiGuide({ html }) {
+  return <>
+    <DataNav current="/data/api">
+      <a href="https://api.survey28.org/openapi.json">OpenAPI</a>
+      <a href="/data/api.txt">Plain text</a>
+    </DataNav>
+    <article className="api-guide prose" dangerouslySetInnerHTML={{ __html: html }} />
+    <template id="copy-example"><CopyButton label="Copy" description="Copy code example" /></template>
+  </>
+}
+
+const access = {
+  true: <>Regional data <small id="indexed-count" /></>,
+  false: <>Metadata only <small id="metadata-count" /></>,
+  all: <>All <small id="total-count" /></>,
+}
+
+function CatalogIndex() {
+  return <section id="catalog-index" aria-label="Browse datasets" hidden>
+    <div className="tools">
+      <Choices options={access} field="access" value="true" label="Dataset coverage" />
+      <CopyButton id="copy-catalog" description="Copy filtered dataset search for agent" />
+    </div>
+    <form role="search" className="index-tools" aria-label="Dataset search">
+      <Search label="Search by dataset title, description or publisher" placeholder="Search title, description or publisher" />
+      <select name="topic" aria-label="Topic"><option value="">All topics</option></select>
+      <select name="region" aria-label="Region"><option value="">All regions</option></select>
+      <a id="clear-filters" href="/data/catalog">Reset</a>
+    </form>
+    <div className="catalog-notice" id="facets-error" role="status" />
+    <p className="catalog-note" id="coverage" />
+    <table className="sources dataset-table" aria-label="Matching datasets" hidden>
+      <thead><tr>
+        <th scope="col">Dataset</th><th className="dataset-topic" scope="col">Topic</th>
+        <th className="dataset-region" scope="col">Region</th><th className="dataset-access" scope="col">Access</th>
+      </tr></thead>
+      <tbody />
+    </table>
+    <div className="empty" hidden>
+      <h2>No matching datasets</h2>
+      <a id="search-all" href="/data/catalog?indexed=all">Search across all datasets</a>
+      <a href="/data/catalog">Clear filters</a>
+    </div>
+    <button type="button" className="catalog-more" hidden>Show more datasets</button>
+  </section>
+}
+
+function Dataset() {
+  return <div className="paper" id="dataset" hidden>
+    <div className="record-actions">
+      <a className="back" href="/data/catalog">← Dataset catalog</a>
+      <a id="permalink">Permalink</a>
+      <CopyButton id="copy-dataset" description="Copy this dataset release for agent" />
+    </div>
+    <article className="research">
+      <div className="paper-head">
+        <span className="eyebrow" />
+        <h2 />
+        <div className="credit" />
+        <p className="claim" />
+      </div>
+      <section className="paper-row">
+        <h3>Access</h3>
+        <div className="dataset-files">
+          <CopyButton id="copy-citation" label="Copy citation" description="Copy dataset citation" />
+        </div>
+        <dl id="provenance" />
+      </section>
+      <section className="paper-row">
+        <h3>Method</h3>
+        <p id="methodology" />
+      </section>
+      <section className="paper-row" id="fields" hidden>
+        <h3>Record fields</h3>
+        <table aria-label="Observation properties"><thead><tr>
+          <th scope="col">Field</th><th scope="col">Unit</th><th scope="col">Description</th>
+        </tr></thead><tbody /></table>
+      </section>
+      <section className="paper-row">
+        <h3>API request</h3>
+        <div>
+          <div className="api-example">
+            <pre><code /></pre>
+            <CopyButton id="copy-request" label="Copy" description="Copy curl request" />
+          </div>
+          <div className="data-links"><a id="open-request">Open JSON</a><a href="/data/api">API guide</a></div>
+        </div>
+      </section>
+      <details className="paper-row" id="preview" hidden>
+        <summary>Preview regional records</summary>
+        <div className="catalog-notice" role="status" />
+        <div className="sample" tabIndex={0} role="region" aria-label="Sample records" />
+      </details>
+      <details className="paper-row" id="versions">
+        <summary>Release history</summary>
+        <div className="data-links"><a id="latest">View latest release</a><a id="versions-json">All releases as JSON</a></div>
+        <ol />
+        <div className="catalog-notice" role="status" />
+        <button type="button" className="catalog-more" hidden>Show more releases</button>
+      </details>
+    </article>
+  </div>
+}
+
+export function Catalog() {
+  return <>
+    <DataNav current="/data/catalog">
+      <a id="catalog-json" href="https://api.survey28.org/v1/datasets?indexed=true">Catalog JSON</a>
+      <a href="/data/api.txt">Agent guide</a>
+    </DataNav>
+    <noscript><p className="prose">The interactive catalog requires JavaScript. Browse the{' '}
+      <a href="https://api.survey28.org/v1/datasets">dataset index</a> or{' '}
+      <a href="https://api.survey28.org/v1/datasets/nt-drilling">drilling metadata</a> as JSON,
+      or use the <a href="/data/api">API guide</a> to search and download releases.</p></noscript>
+    <CatalogIndex />
+    <div id="catalog-status" className="catalog-notice" role="status" />
+    <Dataset />
+  </>
+}

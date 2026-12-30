@@ -61,15 +61,17 @@ A fine-grained token restricted to reading contents and pull requests for the re
 - A finding can be a short observation with no code. **Copy audit prompt** asks for an independent check appropriate to the evidence. When the author includes a script, **Copy reproduction prompt** provides the research folder at the current revision, expected result and instructions to review the files before asking permission to rerun the analysis. JSON and Markdown exports include file links and follow-ups.
 - Open `/bc-indium` in the studio for a local example with source data, a chart and a reproducible comparison. It is not part of the public index.
 - Browse `/data` by resource, region or publisher. Copy one source or the filtered list for an agent. The same directory is available as plain text at `/data.txt` alongside the four workflow guides.
+- Open the [dataset catalog](https://survey28.org/data/catalog) for regional records and GeoParquet downloads. Choose **Metadata only** for publisher entries or **All** to search both. Open a dataset to inspect its terms, method and release history. Use **Permalink** to share that exact release.
+- The [API guide](https://survey28.org/data/api) includes JSON links and curl and Python examples. [Plain text for agents](https://survey28.org/data/api.txt) and the [OpenAPI specification](https://api.survey28.org/openapi.json) are also available. The catalog reads the public API live; building the site does not require API access.
 - Local drafts can be previewed before committing. A pull-request preview fetches only research files from GitHub; a private repository returns unavailable without access.
 - First-parent Git history supplies the posted and updated times. JSON keeps the original `published` timestamp and `originalCommit`; `commit` and `github` identify the latest revision, including corrections to attachments. `updated` appears only after a change.
 - No contributor code is executed by the build or by pull-request checks.
 
 ## Repository map
 
-- `Home.jsx`, `Data.jsx` and `ui/` — findings, the source directory, filters, search and agent prompts.
+- `Home.jsx`, `Data.jsx`, `Catalog.jsx` and `ui/` — findings, the source directory, dataset catalog, filters, search and agent prompts.
 - `studio/` — local design comparisons. Put the optional `survey28-org-profile/` checkout alongside the two repositories to preview its `profile/README.md` with the **GitHub** control. No studio assets enter the deployment.
-- `public/findings.js`, `public/directory.js` and `public/people.js` — progressively enhance server-rendered React pages without hydration.
+- `public/findings.js`, `public/directory.js`, `public/catalog.js`, `public/api.js` and `public/people.js` — progressively enhance server-rendered React pages without hydration.
 - `site.mjs` — static generation from `../survey28`, guide pages, records, and bundled client code.
 - `render.mjs` — Markdown rendering, page layout, source links, and record details.
 - `worker.mjs` — Cloudflare Worker route for `/pr/<number>` previews; it validates the proposed research record before rendering it.

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Choices } from './ui/Choices.jsx'
 import { CopyButton } from './ui/CopyButton.jsx'
+import { DataNav } from './ui/DataNav.jsx'
 import { dataTopics } from './routes.mjs'
 
 function SourceLink({ link, children }) {
@@ -54,6 +55,7 @@ export function Data({ instructions, sources, topic }) {
   const hasRows = results.length > 0
   const hasSources = sources.length > 0
   return <section className="directory" data-selected-topic={topic}>
+    <DataNav current="/data"><a href="/data.txt">Plain text</a></DataNav>
     <div className="tools">
       <Choices routes={dataTopics} field="topic" value={topic} label="Filter data sources" />
       {hasSources && <CopyButton id="copy-sources" hidden={!hasRows}

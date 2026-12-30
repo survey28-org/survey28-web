@@ -86,7 +86,7 @@ createServer((req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('X-Robots-Tag', 'noindex')
-  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'")
+  res.setHeader('Content-Security-Policy', "default-src 'self'; connect-src 'self' https://api.survey28.org; img-src 'self' https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'")
   const send = (type, body) => {
     res.setHeader('Content-Type', mime[type] + (mime[type].startsWith('text') ? '; charset=utf-8' : ''))
     res.end(body)

@@ -312,7 +312,6 @@ html:has(.plate[open]) { overflow: hidden }
   .about > p:first-child::first-letter { all: unset }
 }
 
-.directory { margin-top: 32px }
 .people .index-tools { justify-content: space-between; margin-bottom: 22px; padding: 0; border: 0 }
 .people .index-tools__menu { width: min(198px, 89vw) }
 .roster {

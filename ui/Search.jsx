@@ -1,6 +1,6 @@
 import React from 'react'
 
-export function Search({ label }) {
+export function Search({ label, placeholder = 'Search' }) {
   return <div className="index-tools__search">
     <svg className="index-tools__search-icon" width="16" height="16" viewBox="0 0 20 20"
       fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"
@@ -8,7 +8,7 @@ export function Search({ label }) {
       <circle cx="8.25" cy="8.25" r="5.7" />
       <path d="m12.45 12.45 4.5 4.5" />
     </svg>
-    <input type="search" placeholder="Search" aria-label={label} aria-keyshortcuts="/" />
+    <input type="search" placeholder={placeholder} aria-label={label} aria-keyshortcuts="/" />
     <button hidden type="button" className="index-tools__clear" aria-label="Clear search">
       <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor"
         strokeWidth="1.5" strokeLinecap="round" focusable="false" aria-hidden="true">
