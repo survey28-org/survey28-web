@@ -104,7 +104,7 @@ function datasetURL({ id, release }, query = new URLSearchParams()) {
 
 function observationsURL({ id, release, fields }, query, limit) {
   const selection = new URLSearchParams({ dataset: id, release })
-  if (query.has('bbox')) selection.set('bbox', query.get('bbox'))
+  for (const key of ['bbox', 'reference', 'through']) if (query.has(key)) selection.set(key, query.get(key))
   if (fields.symbol && query.has('assay')) selection.set('symbol', query.get('assay'))
   if (limit) selection.set('limit', limit)
   return `${api}/observations?${selection}`
@@ -379,7 +379,7 @@ function comparisonPanel(editArea) {
   function update(nextArea, indexed, query) {
     const changed = area?.bbox !== nextArea?.bbox
     area = nextArea
-    toggle.hidden = indexed === 'false'
+    toggle.hidden = indexed === 'false' || query.has('reference') || query.has('through')
     if (toggle.hidden && !panel.hidden) open(false)
     else if (restoring && !toggle.hidden) open(true)
     else if (!panel.hidden && changed) draw()
@@ -397,6 +397,11 @@ function browse() {
   const bounds = get('#bbox')
   const toggle = get('#toggle-area')
   const clear = get('#clear-area')
+  const trace = get('#toggle-evidence')
+  const clearEvidence = get('#clear-evidence')
+  const evidenceForm = get('#evidence-filter')
+  const reference = get('#reference')
+  const through = get('#through')
   const copyLink = get('#copy-catalog-link')
   const table = index.querySelector('.dataset-table')
   const comparison = comparisonPanel(() => { editArea(true); bounds.focus() })
@@ -413,7 +418,9 @@ function browse() {
   }
   let indexed = Object.hasOwn(modes, params.get('indexed')) ? params.get('indexed') : 'true'
   let area = params.has('bbox') ? parseArea(params.get('bbox')) : null
-  if ((area || params.has('assay')) && indexed === 'false') indexed = 'true'
+  let key = params.get('reference') ?? ''
+  let year = params.get('through') ?? ''
+  if ((area || key || year || params.has('assay')) && indexed === 'false') indexed = 'true'
   let controller, timer
   index.hidden = false
   search.value = params.get('q') ?? ''
@@ -470,6 +477,10 @@ function browse() {
     if (search.value.trim()) query.set('q', search.value.trim())
     for (const select of filters) if (select.value) query.set(select.name, select.value)
     if (area) query.set('bbox', area.bbox)
+    if (key) query.set('reference', key)
+    if (year) query.set('through', year)
+    clearEvidence.hidden = !key && !year
+    trace.textContent = [key, year && `Disclosed through ${year}`].filter(Boolean).join(' · ') || 'Trace evidence'
     const request = new URL(`${api}/datasets`)
     request.search = query
     // Browsing other sources must not silently change a pinned comparison.
@@ -482,6 +493,7 @@ function browse() {
     toggle.textContent = area && !area.error ? `Area: ${area.bbox.replaceAll(',', ', ')}` : 'Filter by area'
     clear.hidden = !area
     get('#coverage').textContent = area?.error ? 'Correct or clear the area to search.'
+      : key || year ? 'Open a title for matching records. Downloads cover the whole release.'
       : area || assay.value ? `Record links open matching JSON. ${area ? 'Cells touching the area count. ' : ''}GeoParquet covers the whole release.`
       : modes[indexed]
     jsonLink.hidden = index.querySelector('.catalog-copy').hidden = !!area?.error
@@ -492,10 +504,13 @@ function browse() {
     jsonLink.href = request.href
     agentCopy(get('#copy-catalog'), request.href)
     resetCopy(copyLink)
-    all.hidden = indexed === 'all' && !area && !assay.value
-    all.textContent = assay.value ? 'Search all elements' : area ? 'Search without area' : 'Search across all datasets'
+    all.hidden = indexed === 'all' && !area && !assay.value && !key && !year
+    all.textContent = year ? 'Search without a year' : key ? 'Search without a reference'
+      : assay.value ? 'Search all elements' : area ? 'Search without area' : 'Search across all datasets'
     const across = new URLSearchParams(query)
-    if (assay.value) across.delete('assay')
+    if (year) across.delete('through')
+    else if (key) across.delete('reference')
+    else if (assay.value) across.delete('assay')
     else if (area) { across.delete('bbox'); across.delete('signals'); across.delete('symbol') }
     else across.set('indexed', 'all')
     all.href = catalogURL(across)
@@ -526,6 +541,8 @@ function browse() {
       assay.value = ''
       area = null
       editArea(false)
+      key = year = ''
+      editEvidence(false)
     }
     update()
   })
@@ -536,6 +553,33 @@ function browse() {
     if (!areaForm.hidden) bounds.focus()
   }
   clear.onclick = () => applyArea(null)
+  function editEvidence(open) {
+    trace.setAttribute('aria-expanded', String(open))
+    evidenceForm.hidden = !open
+    reference.value = key
+    through.value = year
+    if (open) reference.focus()
+  }
+  function applyEvidence(nextKey, nextYear) {
+    key = nextKey
+    year = nextYear
+    editEvidence(false)
+    trace.focus()
+    if ((key || year) && indexed === 'false') choose('true')
+    else update()
+  }
+  trace.onclick = () => editEvidence(evidenceForm.hidden)
+  clearEvidence.onclick = () => applyEvidence('', '')
+  evidenceForm.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return
+    editEvidence(false)
+    trace.focus()
+  })
+  evidenceForm.addEventListener('submit', event => {
+    event.preventDefault()
+    const value = reference.value.trim()
+    applyEvidence(/^GM \d{5}\b/.test(value) ? `sigeom:${value}` : value, through.value)
+  })
   bounds.addEventListener('input', () => areaError(''))
   areaForm.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return
@@ -580,10 +624,33 @@ function previewRows(data) {
     row.append(field)
     for (const record of data) {
       const item = value(record)
-      row.insertCell().textContent = typeof item === 'string' ? item : JSON.stringify(item) ?? '—'
+      const cell = row.insertCell()
+      if ((name === 'document' || name === 'prior_document') && typeof item === 'string' && /#page=\d+$/.test(item)) {
+        cell.append(external(`PDF · page ${item.split('#page=')[1]}`, item))
+      } else cell.textContent = typeof item === 'string' ? item : JSON.stringify(item) ?? '—'
     }
   }
-  add('bbox', row => row.bbox)
+  if (data.some(record => record.references.length)) {
+    const row = body.insertRow()
+    const title = element('th', 'Trace evidence')
+    title.scope = 'row'
+    row.append(title)
+    for (const { references } of data) {
+      const cell = row.insertCell()
+      let list = cell
+      if (references.length > 4) {
+        list = element('details')
+        list.append(element('summary', `${numbers.format(references.length)} references`))
+        cell.append(list)
+      }
+      for (const reference of references) {
+        const target = catalogURL(new URLSearchParams({ reference }))
+        list.append(link(reference, target))
+      }
+    }
+    keys.delete('document_ids')
+  }
+  add('bbox', row => row.bbox.join(', '))
   for (const key of keys) add(key, row => row.properties[key])
   container.append(table)
 }
@@ -592,12 +659,65 @@ function onOpen(details, read) {
   details.addEventListener('toggle', () => { if (details.open) read() }, { once: true })
 }
 
+function showTimeline(dataset) {
+  const section = get('#timeline')
+  section.hidden = false
+  const notice = section.querySelector('[role=status]')
+  const query = new URLSearchParams({ dataset: dataset.id, release: dataset.release })
+  for (const name of ['bbox', 'through']) if (params.has(name)) query.set(name, params.get(name))
+  load(`${api}/timeline?${query}`, notice, ({ years, pinned }) => {
+    if (!years.length) {
+      notice.textContent = 'No supported years for this selection.'
+      return
+    }
+    const figure = section.querySelector('figure')
+    const first = years[0].year
+    const last = years.at(-1).year
+    const sum = years.reduce((total, row) => total + row.reports, 0)
+    const max = Math.max(...years.map(row => row.reports))
+    const select = figure.querySelector('select')
+    const bars = figure.querySelector('.annual-series')
+    const axis = figure.querySelector('.annual-axis')
+    const output = figure.querySelector('output')
+    const through = get('#through-year')
+    get('#timeline-json').href = pinned
+    figure.querySelector('figcaption').textContent = `${numbers.format(sum)} reports · ${first === last ? first : `${first}–${last}`}`
+    axis.append(element('span', first))
+    if (first !== last) axis.append(element('span', last))
+    bars.style.gridTemplateColumns = `repeat(${last - first + 1}, 1fr)`
+    let cumulative = 0
+    for (const { year, reports } of years) {
+      cumulative += reports
+      const bar = element('span')
+      bar.style.gridColumn = year - first + 1
+      bar.style.height = `${reports / max * 100}%`
+      bar.title = `${year}: ${numbers.format(reports)} new reports`
+      bars.append(bar)
+      select.add(new Option(year, year))
+      const total = cumulative
+      function highlight() {
+        bars.querySelector('.active')?.classList.remove('active')
+        bar.classList.add('active')
+        select.value = String(year)
+        output.textContent = `${numbers.format(reports)} new · ${numbers.format(total)} to date`
+        through.textContent = `Records through ${year}`
+        through.href = datasetURL(dataset, new URLSearchParams({ ...Object.fromEntries(params), through: year }))
+      }
+      bar.onclick = highlight
+      if (year === last) highlight()
+    }
+    select.onchange = () => bars.children[select.selectedIndex].click()
+    figure.hidden = false
+  }, { loading: 'Loading annual reports…' })
+}
+
 function showDataset(dataset) {
   const { id, release, count, bbox, publisher, source, title, fields, retrieved, published } = dataset
   const endpoint = `${api}/datasets/${id}`
   const metadata = `${endpoint}?release=${release}`
   const request = count ? observationsURL(dataset, params, 3) : metadata
-  const filtered = count && (params.has('bbox') || (fields.symbol && params.has('assay')))
+  const filtered = count && (params.has('bbox') || params.has('reference') || params.has('through') || (fields.symbol && params.has('assay')))
+  if (fields.available_year && fields.reports && !params.has('reference')) showTimeline(dataset)
   const detail = get('#dataset')
   document.title = `${title} · Survey 28`
   jsonLink.href = metadata
@@ -630,7 +750,8 @@ function showDataset(dataset) {
   fact('License', external(dataset.license, dataset.license_url))
   if (filtered) {
     const filters = new URL(request).searchParams
-    const selection = [filters.get('symbol'), filters.get('bbox')].filter(Boolean).join(' · ')
+    const selection = [filters.get('reference'), filters.has('through') && `Through ${filters.get('through')}`,
+      filters.get('symbol'), filters.get('bbox')].filter(Boolean).join(' · ')
     fact('Preview', `${selection} · `, link('Matching records (JSON)', observationsURL(dataset, params)))
   }
   if (bbox) {

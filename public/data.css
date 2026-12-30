@@ -40,26 +40,28 @@
   min-height: 36px; padding-inline: 3px; font-weight: 500; color: var(--ink);
   overflow-wrap: anywhere; text-align: left; outline-offset: 0;
 }
-:is(#toggle-area, #toggle-compare)::before {
+:is(#toggle-area, #toggle-evidence, #toggle-compare)::before {
   content: ''; display: inline-block; width: 6px; height: 6px; border: solid currentColor;
   border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(-45deg); margin: 0 9px 0 2px;
 }
 .catalog-note [aria-expanded=true]::before { transform: translateY(-3px) rotate(45deg) }
-.catalog-note [aria-expanded=true], #clear-area, .catalog-note button:hover { color: var(--oxide) }
-#clear-area:hover { text-decoration: underline; text-underline-offset: 3px }
-#area-filter {
+.catalog-note [aria-expanded=true], #clear-area, #clear-evidence, .catalog-note button:hover { color: var(--oxide) }
+:is(#clear-area, #clear-evidence):hover { text-decoration: underline; text-underline-offset: 3px }
+#area-filter, #evidence-filter {
   display: grid; grid-template-columns: auto minmax(0, 320px) auto; align-items: center;
   justify-content: start; gap: 8px 14px; margin-bottom: 16px; padding: 14px;
   font-size: 13px; background: var(--wash);
 }
-#area-filter label { font-weight: 500 }
-#bbox {
+#evidence-filter { grid-template-columns: auto minmax(0, 320px) auto 75px auto }
+:is(#area-filter, #evidence-filter) label { font-weight: 500 }
+#bbox, #reference, #through {
   min-width: 0; padding: 0 10px; height: 36px; background: var(--paper);
   box-shadow: 0 0 0 1px var(--line); font-family: var(--mono);
 }
-#area-filter button { min-height: 36px; padding: 0 14px; font-weight: 500; color: white; background: var(--oxide) }
-#area-filter button:hover { background: color-mix(in srgb, var(--oxide) 88%, black) }
-#area-help, #area-error { grid-column: 1 / -1; color: var(--dim) }
+:is(#area-filter, #evidence-filter) button { min-height: 36px; padding: 0 14px; font-weight: 500; color: white; background: var(--oxide) }
+:is(#area-filter, #evidence-filter) button:hover { background: color-mix(in srgb, var(--oxide) 88%, black) }
+#area-help, #area-error, #evidence-help { grid-column: 1 / -1; color: var(--dim) }
+#evidence-help .data-links, #timeline .data-links, .sample a { color: var(--oxide) }
 #area-error { color: var(--oxide) }
 #area-error:empty { display: none }
 .catalog-notice:not(:empty) { margin: 16px 0; font-size: 14px; overflow-wrap: anywhere }
@@ -159,7 +161,21 @@
 .sample { overflow: auto; margin-top: 16px; max-height: 440px }
 .sample:empty { display: none }
 .sample th { min-width: 120px; font: 12px/1.5 var(--mono) }
-.sample thead th { position: sticky; top: 0 }
+.sample td { min-width: 156px; max-width: 280px; overflow-wrap: anywhere }
+.sample thead th { position: sticky; top: 0; overflow-wrap: anywhere }
+.sample a { display: block; overflow-wrap: anywhere; padding-block: 4px; font: 12px/1.5 var(--mono) }
+#timeline figure { margin: 0; font-size: 13px }
+#timeline figcaption { font: 450 22px/1.2 var(--serif) }
+.annual-series {
+  display: grid; height: 116px; align-items: end; gap: 1px; margin-top: 14px;
+  border-bottom: 1px solid var(--line); background: var(--wash);
+}
+.annual-series span { min-height: 2px; cursor: pointer; background: var(--dim) }
+.annual-series span:is(.active, :hover) { background: var(--oxide) }
+.annual-axis { display: flex; justify-content: space-between; margin: 4px 0; color: var(--dim); font: 11px var(--mono) }
+#timeline select { height: 40px; margin: 0 8px; padding: 0 7px; border: 1px solid var(--line); background: var(--paper) }
+#timeline output { display: inline-block; font-variant-numeric: tabular-nums }
+#timeline p { margin: 10px 0 0; color: var(--dim) }
 
 .api-guide { max-width: 790px; margin: 26px auto 0; overflow-wrap: anywhere }
 .api-guide h2 { margin: 26px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 26px; letter-spacing: -.02em }
@@ -188,10 +204,12 @@
   #catalog-index .choices { --button-height: 48px; --gutter: 7px; font-size: 13px }
   #catalog-index .tools { gap: 6px; flex-wrap: wrap }
   .catalog-copy { margin-left: auto }
-  .catalog-copy .copy-button, .catalog-note button, #area-filter button { min-height: 44px }
+  .catalog-copy .copy-button, .catalog-note button, #area-filter button, #evidence-filter button { min-height: 44px }
+  #evidence-filter { grid-template-columns: auto minmax(0, 1fr); gap: 10px }
+  #evidence-filter button { grid-column: 1 / -1 }
   #area-filter { grid-template-columns: minmax(0, 1fr) auto; gap: 10px }
   #area-filter label { grid-column: 1 / -1 }
-  #bbox { height: 44px; font-size: 16px }
+  #bbox, #reference, #through { height: 44px; font-size: 16px }
   .dataset-table .dataset-access { width: 155px }
   .dataset-table .source td { font-size: 12px }
   #dataset summary { display: list-item; padding: 10px 0 }
@@ -209,7 +227,7 @@
   #catalog-index .index-tools select { padding-inline: 5px; font-size: 12px }
   .catalog-note { margin-block: 4px 12px; font-size: 12px }
   #coverage { width: 100% }
-  #area-filter { grid-template-columns: minmax(0, 1fr) }
+  #area-filter, #evidence-filter { grid-template-columns: minmax(0, 1fr) }
   .dataset-table .dataset-access { width: 112px }
   .dataset-table .source :is(th, td), .dataset-table thead th { padding: 9px 8px }
   .dataset-table .source th > a { font-size: 13px }
