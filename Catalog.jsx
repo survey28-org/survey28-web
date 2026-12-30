@@ -40,6 +40,8 @@ function CatalogIndex() {
     <div className="catalog-note">
       <button type="button" id="toggle-area" aria-expanded="false" aria-controls="area-filter">Filter by area</button>
       <button type="button" id="clear-area" hidden>Clear area</button>
+      <button type="button" id="toggle-evidence" aria-expanded="false" aria-controls="evidence-filter">Trace evidence</button>
+      <button type="button" id="clear-evidence" hidden>Clear evidence</button>
       <button type="button" id="toggle-compare" aria-expanded="false" aria-controls="comparison">Compare signals</button>
       <span id="coverage" />
     </div>
@@ -50,6 +52,24 @@ function CatalogIndex() {
       <button type="submit">Apply area</button>
       <span id="area-help">Use WGS84 decimal degrees. To cross the dateline, enter a west value greater than east.</span>
       <span id="area-error" role="alert" />
+    </form>
+    <form id="evidence-filter" aria-label="Trace evidence" hidden>
+      <label htmlFor="reference">Reference</label>
+      <input id="reference" name="reference" placeholder="sigeom:GM 62155" maxLength={200} spellCheck="false"
+        autoComplete="off" aria-describedby="evidence-help" />
+      <label htmlFor="through">Disclosed through</label>
+      <input id="through" name="through" type="text" inputMode="numeric" placeholder="Year" pattern="(18|19|20)[0-9]{2}"
+        title="Archive year from 1800 to 2099" aria-describedby="evidence-help" />
+      <button type="submit">Apply</button>
+      <div id="evidence-help">
+        Use an exact key from a record preview. A year restricts results to dated archive disclosures, not fieldwork.
+        <div className="data-links">
+          <a href="/data/catalog?reference=sigeom%3AGM+62155">Québec report GM 62155</a>
+          <a href="/data/catalog?dataset=quebec-examine-history">Disclosure timeline</a>
+          <a href="/data/catalog?reference=gard%3A1134">Whole-rock study 1134</a>
+          <a href="/data/catalog?reference=commodity%3ACopper">Copper production</a>
+        </div>
+      </div>
     </form>
     <section id="comparison" aria-labelledby="compare-heading" hidden>
       <div className="compare-head">
@@ -117,6 +137,24 @@ function Dataset() {
           <CopyButton id="copy-citation" label="Copy citation" description="Copy dataset citation" />
         </div>
         <dl id="provenance" />
+      </section>
+      <section className="paper-row" id="timeline" hidden>
+        <h3>First disclosure</h3>
+        <div>
+          <div className="catalog-notice" role="status" />
+          <figure hidden>
+            <figcaption />
+            <div className="annual-series" aria-hidden="true" />
+            <div className="annual-axis" aria-hidden="true" />
+            <label>Year <select aria-label="Inspect annual disclosures" /></label>
+            <output aria-live="polite" />
+            <p>Bars show new reports each year. Gaps mean no supported cells. Counts cover whole cells, not discoveries.</p>
+            <div className="data-links">
+              <a id="through-year" />
+              <a id="timeline-json">Timeline JSON</a>
+            </div>
+          </figure>
+        </div>
       </section>
       <section className="paper-row">
         <h3>Method</h3>

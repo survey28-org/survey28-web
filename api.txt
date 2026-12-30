@@ -16,7 +16,7 @@ To [find datasets in an area](https://survey28.org/data/catalog?bbox=110,-45,155
 
 To [find copper assays in the western US](https://survey28.org/data/catalog?bbox=-120,35,-115,40&assay=Cu), combine `bbox` with `symbol=Cu` in the API. Choose a case-sensitive chemical symbol from `/v1/facets`. A record must satisfy both filters. This searches by assayed element, not mentions in a title. An assay can be below detection.
 
-With `bbox` or `symbol`, `matched` counts matching regional records. It does not count individual samples, reports or unique sites. `count` and the GeoParquet download still cover the whole release. Neither filter works with `indexed=false` (HTTP 400). Open the record count in the catalog to read the matching JSON, or apply the same filters to `/v1/observations` with the dataset ID and release.
+With `bbox`, `symbol`, `reference` or `through`, `matched` counts regional records passing all supplied filters. It does not count individual samples, reports or unique sites. `count` and the GeoParquet download still cover the whole release. These filters do not work with `indexed=false` (HTTP 400). Open the record count in the catalog to read the matching JSON, or apply the same filters to `/v1/observations` with the dataset ID and release.
 
 ```sh
 curl -fsS 'https://api.survey28.org/v1/datasets?bbox=-120,35,-115,40&symbol=Cu'
@@ -44,7 +44,7 @@ curl -fsS 'https://api.survey28.org/v1/datasets/nt-drilling'
 curl -fsS 'https://api.survey28.org/v1/observations?dataset=nt-drilling&limit=3'
 ```
 
-`GET /v1/observations` requires a `dataset` or a spatial filter. Supply `release` only with a dataset ID. A spatial filter can narrow a dataset or search across datasets. Use one of these WGS84 filters:
+`GET /v1/observations` requires a `dataset`, `reference`, `through` or spatial filter. Supply `release` only with a dataset ID. A spatial filter can narrow a dataset or search across datasets. Use one of these WGS84 filters:
 
 - `bbox=west,south,east,north` selects intersecting regional envelopes.
 - `near=longitude,latitude` with `radius_km` selects envelopes within a radius (default 50 km, maximum 500 km).
@@ -52,6 +52,35 @@ curl -fsS 'https://api.survey28.org/v1/observations?dataset=nt-drilling&limit=3'
 Each observation has a `dataset`, `release`, `id`, `bbox` and `properties`. Bounds describe regions, not individual sites. Compare the field definitions, units, coverage and suppression rules for each dataset. A missing record does not establish absence.
 
 For chemical assays, use `symbol=Cu` or another exact element symbol listed by `/v1/facets`. [Read regional copper assays](https://api.survey28.org/v1/observations?dataset=global-whole-rock-assays&symbol=Cu&limit=5). The observations filter only returns records with that `properties.symbol`. Check laboratory methods, material and the treatment of detection limits before comparing values.
+
+## Trace a reference
+
+[Follow Québec assessment GM 62155](https://survey28.org/data/catalog?reference=sigeom%3AGM+62155) from the archive to the [copper results](https://api.survey28.org/v1/observations?reference=sigeom%3AGM+62155&symbol=Cu). The link is the full document number, not a guess based on overlapping cells.
+
+```sh
+curl -fsSG 'https://api.survey28.org/v1/datasets' --data-urlencode 'reference=sigeom:GM 62155'
+```
+
+An observation’s `references` array lists exact keys. Pass one unchanged as `reference` to `/v1/datasets` to discover related releases or `/v1/observations` to see records. Pin each release independently. An empty array means no indexed links. These keys are derived from the source properties:
+
+- `sigeom:` identifies a Québec GM document. Keep suffixes. A document can be one member of an annual group. Do not assign the entire group's counts or methods to it.
+- `bcgs:` and `ygs:` identify publications in British Columbia and Yukon sample histories. A citation can refer to the original survey or a later update, not necessarily the analysis shown.
+- `gard:` identifies a study number in the Gard whole-rock compilation.
+- `wamex:` identifies the Western Australian report for a group of downhole measurements. Its release year need not be the first public date.
+- `usgs:` is a Publications Warehouse ID, including earlier editions. Compare `document` and `prior_document` for the exact PDF pages. `commodity:` identifies the USGS chapter, for example [Copper](https://survey28.org/data/catalog?reference=commodity%3ACopper). A missing or withheld figure is not zero.
+- `legend:` includes the dataset ID and a local map code. The same symbol on two maps need not describe the same formation.
+
+## Reconstruct public disclosure
+
+[Explore annual disclosures](https://survey28.org/data/catalog?dataset=quebec-examine-history) · [Through 1980](https://api.survey28.org/v1/timeline?dataset=quebec-examine-history&through=1980)
+
+```sh
+curl -fsS 'https://api.survey28.org/v1/timeline?dataset=quebec-examine-history&through=1980'
+```
+
+`GET /v1/timeline` takes an annual report `dataset`, optional `release`, `bbox` and `through`. Save `pinned`. Each entry in `years` gives a dissemination `year`, `reports` added that year and contributing `cells`. Sum `reports` through a cutoff for a supported total. Omitted years and areas lack sufficient coverage; they are not measured zeros. Whole cells touching the box count.
+
+For the underlying records use the same parameters on `/v1/observations`. `through` is inclusive and requires an explicit `available_year`, currently in the Québec EXAMINE annual series. A report year, sample date or later assay compilation never substitutes for first recorded dissemination. This reconstructs the present index, not the contents of a past database. Do not add annual cohorts to the all-years report inventory.
 
 ## Compare signals across a region
 
