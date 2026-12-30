@@ -61,7 +61,7 @@ Use `GET /v1/compare` with a `bbox` up to 10° wide and 10° high. Supply `signa
 - Each row in `overlaps` gives one cell ID per signal. Look up `signals[i].cells[row[i]]` for its original `bbox` and `value`. Cells must share positive area inside the search box. Unlike catalog searches, touching edges alone do not count.
 - Cells without a match are still available in `cells`. A shared cell with `null` lacks a reported value. Neither missing coverage nor a missing value means zero.
 
-The same coarse record can overlap several smaller cells. Repeated values are not additional measurements. Whole-cell counts are not clipped to the box. The service does not interpolate, calculate a deposit score or assume surveys are independent.
+The same coarse record can overlap several smaller cells. Repeated values are not additional measurements. Matching is spatial, not temporal: three survey years against three intervals in one cell give nine combinations, not nine locations. Check dates and methods before interpreting them. Whole-cell counts are not clipped to the box. The service does not interpolate, calculate a deposit score or assume surveys are independent.
 
 ## Work with a sample in Python
 
