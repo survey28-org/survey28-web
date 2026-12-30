@@ -25,7 +25,10 @@ function CatalogIndex() {
   return <section id="catalog-index" aria-label="Browse datasets" hidden>
     <div className="tools">
       <Choices options={access} field="access" value="true" label="Dataset coverage" />
-      <CopyButton id="copy-catalog" description="Copy filtered dataset search for agent" />
+      <div className="catalog-copy">
+        <CopyButton id="copy-catalog-link" label="Copy link" description="Copy link to filtered datasets" />
+        <CopyButton id="copy-catalog" description="Copy filtered dataset search for agent" />
+      </div>
     </div>
     <form role="search" className="index-tools" aria-label="Dataset search">
       <Search label="Search by dataset title, description or publisher" placeholder="Search title, description or publisher" />
@@ -33,8 +36,20 @@ function CatalogIndex() {
       <select name="region" aria-label="Region"><option value="">All regions</option></select>
       <a id="clear-filters" href="/data/catalog">Reset</a>
     </form>
+    <div className="catalog-note">
+      <button type="button" id="toggle-area" aria-expanded="false" aria-controls="area-filter">Filter by area</button>
+      <button type="button" id="clear-area" hidden>Clear area</button>
+      <span id="coverage" />
+    </div>
+    <form id="area-filter" aria-label="Filter datasets by area" hidden>
+      <label htmlFor="bbox">West, south, east, north</label>
+      <input id="bbox" name="bbox" placeholder="110, -45, 155, -10" autoComplete="off" spellCheck="false"
+        aria-describedby="area-help area-error" />
+      <button type="submit">Apply area</button>
+      <span id="area-help">Use WGS84 decimal degrees. To cross the dateline, enter a west value greater than east.</span>
+      <span id="area-error" role="alert" />
+    </form>
     <div className="catalog-notice" id="facets-error" role="status" />
-    <p className="catalog-note" id="coverage" />
     <table className="sources dataset-table" aria-label="Matching datasets" hidden>
       <thead><tr>
         <th scope="col">Dataset</th><th className="dataset-topic" scope="col">Topic</th>

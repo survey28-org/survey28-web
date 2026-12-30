@@ -15,6 +15,9 @@
 .data-links a:hover, .dataset-files a:hover, .catalog-notice a, .catalog-notice button { color: var(--oxide) }
 
 #catalog-index .tools { box-shadow: none }
+.catalog-copy { display: flex; align-items: center; gap: 16px }
+#copy-catalog-link { background: none; color: var(--ink); padding: 0 }
+#copy-catalog-link:is(:hover, :focus-visible) { color: var(--oxide) }
 #catalog-index .choices { --button-height: 40px }
 #catalog-index .choices small { margin-left: 3px; font: 11px/1.4 var(--mono) }
 #catalog-index .index-tools {
@@ -29,7 +32,36 @@
 #catalog-index select:disabled { color: var(--dim); cursor: default }
 #catalog-index select:enabled:hover { box-shadow: 0 0 0 1px var(--dim) }
 #clear-filters { padding-inline: 5px; min-height: var(--control-height); display: grid; place-items: center }
-.catalog-note { color: var(--dim); font-size: 13px; margin: 14px 0 }
+.catalog-note {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px;
+  color: var(--dim); font-size: 13px; margin: 8px 0;
+}
+.catalog-note button {
+  min-height: 36px; padding-inline: 3px; font-weight: 500; color: var(--ink);
+  overflow-wrap: anywhere; text-align: left; outline-offset: 0;
+}
+#toggle-area::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; border: solid currentColor;
+  border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(-45deg); margin: 0 9px 0 2px;
+}
+#toggle-area[aria-expanded=true]::before { transform: translateY(-3px) rotate(45deg) }
+#toggle-area[aria-expanded=true], #clear-area, .catalog-note button:hover { color: var(--oxide) }
+#clear-area:hover { text-decoration: underline; text-underline-offset: 3px }
+#area-filter {
+  display: grid; grid-template-columns: auto minmax(0, 320px) auto; align-items: center;
+  justify-content: start; gap: 8px 14px; margin-bottom: 16px; padding: 14px;
+  font-size: 13px; background: var(--wash);
+}
+#area-filter label { font-weight: 500 }
+#bbox {
+  min-width: 0; padding: 0 10px; height: 36px; background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line); font-family: var(--mono);
+}
+#area-filter button { min-height: 36px; padding: 0 14px; font-weight: 500; color: white; background: var(--oxide) }
+#area-filter button:hover { background: color-mix(in srgb, var(--oxide) 88%, black) }
+#area-help, #area-error { grid-column: 1 / -1; color: var(--dim) }
+#area-error { color: var(--oxide) }
+#area-error:empty { display: none }
 .catalog-notice:not(:empty) { margin: 16px 0; font-size: 14px; overflow-wrap: anywhere }
 .catalog-notice :is(a, button) { margin-left: 8px; min-height: 36px; text-decoration: underline; text-underline-offset: 3px }
 #catalog-index .empty a { margin-inline: 10px }
@@ -65,6 +97,7 @@
 #copy-citation:hover { color: var(--oxide) }
 #provenance { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; margin: 18px 0 0; font-size: 13px }
 #provenance dt { color: var(--dim) }
+#provenance a[href^="/data/catalog"] { color: var(--oxide); text-decoration: underline }
 #provenance dd, #methodology { margin: 0 }
 #dataset summary { width: fit-content; cursor: pointer; font-weight: 500 }
 #dataset summary:hover, #versions [aria-current] { color: var(--oxide) }
@@ -99,9 +132,12 @@
   #catalog-index .index-tools { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; margin-top: 10px }
   #catalog-index .index-tools__search { grid-column: 1 / -1 }
   #catalog-index .choices { --button-height: 48px; --gutter: 7px; font-size: 13px }
-  #catalog-index .tools { gap: 8px }
-  #catalog-index .tools .copy-button { width: 42px; min-height: 42px }
-  #catalog-index .tools .copy-button span { font-size: 0; gap: 0 }
+  #catalog-index .tools { gap: 6px; flex-wrap: wrap }
+  .catalog-copy { margin-left: auto }
+  .catalog-copy .copy-button, .catalog-note button, #area-filter button { min-height: 44px }
+  #area-filter { grid-template-columns: minmax(0, 1fr) auto; gap: 10px }
+  #area-filter label { grid-column: 1 / -1 }
+  #bbox { height: 44px; font-size: 16px }
   .dataset-table .dataset-access { width: 155px }
   .dataset-table .source td { font-size: 12px }
   #dataset summary { display: list-item; padding: 10px 0 }
@@ -116,7 +152,9 @@
   .data-heading .data-links { font-size: 12px }
   #catalog-index .choices { --gutter: 6px; font-size: 12px }
   #catalog-index .choices small { display: block; margin: 0 }
-  .catalog-note { margin-block: 12px; font-size: 12px }
+  .catalog-note { margin-block: 4px 12px; font-size: 12px }
+  #coverage { width: 100% }
+  #area-filter { grid-template-columns: minmax(0, 1fr) }
   .dataset-table .dataset-access { width: 112px }
   .dataset-table .source :is(th, td), .dataset-table thead th { padding: 9px 8px }
   .dataset-table .source th > a { font-size: 13px }
