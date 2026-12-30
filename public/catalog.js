@@ -1,5 +1,6 @@
 import { bindChoices, bindTools } from './controls.js'
 import { copyText, resetCopy } from './copy.js'
+import { signalMap } from './signal-map.js'
 
 const api = 'https://api.survey28.org/v1'
 const catalog = '/data/catalog'
@@ -101,7 +102,7 @@ function datasetURL({ id, release }, query = new URLSearchParams()) {
   return catalogURL(selected)
 }
 
-function datasetRow(dataset, query) {
+function datasetRow(dataset, query, comparison) {
   const row = element('tr', null, 'source')
   const title = element('th')
   title.scope = 'row'
@@ -110,6 +111,7 @@ function datasetRow(dataset, query) {
   const access = element('td', null, 'dataset-access')
   if (dataset.download) {
     access.append(fileLink(dataset), element('span', records(dataset.count)))
+    access.append(comparison.button(dataset))
   } else {
     access.append(external('Publisher', dataset.source), element('span', 'Metadata only'))
   }
@@ -136,6 +138,198 @@ function parseArea(value) {
   return { bbox: parts.join(',').replaceAll('+', ''), error }
 }
 
+function fieldLabel(key, unit) {
+  const name = key.replaceAll('_', ' ')
+  const label = name[0].toUpperCase() + name.slice(1)
+  return unit && unit !== name ? `${label} (${unit})` : label
+}
+
+function showOverlaps({ signals, overlaps, bbox, pinned }) {
+  const plots = signals.map((signal, i) => {
+    const card = get('#signals').children[i]
+    const count = Object.keys(signal.cells).length
+    const reported = Object.values(signal.cells).filter(cell => cell.value !== null).length
+    const figure = element('figure')
+    figure.append(element('div', `${numbers.format(reported)} of ${numbers.format(count)} cells with values`))
+    card.append(figure)
+    return signalMap(figure, bbox, signal)
+  })
+  get('#compare-result').hidden = false
+  get('#compare-json').href = pinned
+  const copy = get('#copy-compare')
+  resetCopy(copy)
+  copy.onclick = () => copyText(copy, location.origin + catalog + new URL(pinned).search)
+  get('#overlap-count').textContent = overlaps.length
+    ? `${numbers.format(overlaps.length)} shared intersection${overlaps.length === 1 ? '' : 's'}` : 'No cells overlap across all signals'
+  const container = get('#overlaps')
+  container.replaceChildren()
+  container.hidden = !overlaps.length
+  if (!overlaps.length) return
+  const table = element('table')
+  const head = table.createTHead().insertRow()
+  for (const [i, { dataset, field }] of signals.entries()) {
+    const unit = dataset.fields[field].unit
+    const th = element('th', `${i + 1}. ${fieldLabel(field, unit)}`)
+    th.scope = 'col'
+    head.append(th)
+  }
+  const body = table.createTBody()
+  // Highlight whole original cells, including those shared by several rows.
+  let active = []
+  function highlight(ids) {
+    for (const group of active) group.classList.remove('active')
+    active = ids.map((id, i) => plots[i].get(id))
+    for (const group of active) group.classList.add('active')
+  }
+  for (const ids of overlaps) {
+    const row = body.insertRow()
+    row.onpointerenter = () => highlight(ids)
+    for (const [i, id] of ids.entries()) {
+      const { bbox, value } = signals[i].cells[id]
+      row.insertCell().append(element('strong', value ?? 'Not reported'), element('span', `Cell ${id}`), element('span', bbox.join(', ')))
+    }
+  }
+  body.onpointerleave = () => highlight([])
+  container.append(table)
+}
+
+function comparisonPanel(editArea) {
+  const panel = get('#comparison')
+  const toggle = get('#toggle-compare')
+  const cards = get('#signals')
+  const notice = get('#compare-status')
+  let requested = params.get('signals')
+  let selected = []
+  let area, controller
+  let restoring = !!requested
+
+  function refreshButtons() {
+    for (const button of document.querySelectorAll('.pick-signal')) {
+      const picked = selected.some(s => s.dataset.id === button.dataset.id)
+      button.hidden = panel.hidden
+      button.textContent = picked ? 'Remove' : 'Add signal'
+      button.setAttribute('aria-pressed', String(picked))
+      button.disabled = !picked && selected.length >= 4
+    }
+  }
+
+  function remove(id) {
+    selected = selected.filter(s => s.dataset.id !== id)
+    requested = null
+    draw()
+  }
+
+  function button(dataset) {
+    const pick = element('button', null, 'pick-signal')
+    pick.type = 'button'
+    pick.dataset.id = dataset.id
+    pick.onclick = () => {
+      if (selected.some(s => s.dataset.id === dataset.id)) return remove(dataset.id)
+      requested = null
+      const fields = Object.keys(dataset.fields)
+      const field = fields.find(key => key.includes('median')) ?? (fields.includes('records') ? 'records' : fields[0])
+      selected.push({ dataset, field })
+      draw()
+      if (selected.length >= 2) panel.scrollIntoView({ block: 'start' })
+    }
+    return pick
+  }
+
+  function renderCards() {
+    cards.replaceChildren()
+    for (const [i, signal] of selected.entries()) {
+      const { dataset, field } = signal
+      const card = element('div', null, 'signal')
+      const removeButton = element('button', 'Remove')
+      removeButton.type = 'button'
+      removeButton.setAttribute('aria-label', `Remove ${dataset.title}`)
+      removeButton.onclick = () => remove(dataset.id)
+      const select = element('select')
+      select.setAttribute('aria-label', `Field for ${dataset.title}`)
+      for (const [key, { unit }] of Object.entries(dataset.fields)) {
+        select.add(new Option(fieldLabel(key, unit), key))
+      }
+      select.value = field
+      select.onchange = () => {
+        signal.field = select.value
+        requested = null
+        draw()
+        cards.children[i].querySelector('select').focus({ preventScroll: true })
+      }
+      const name = link(`${i + 1}. ${dataset.title}`, datasetURL(dataset, new URLSearchParams(location.search)))
+      const definition = element('p', dataset.fields[field].description)
+      const unit = dataset.fields[field].unit
+      if (unit) definition.append(` Unit: ${unit}.`)
+      card.append(name, removeButton, select, definition)
+      cards.append(card)
+    }
+    refreshButtons()
+  }
+
+  function address(query) {
+    if (!panel.hidden && requested && area && !area.error) query.set('signals', requested)
+    else query.delete('signals')
+  }
+
+  function draw() {
+    controller?.abort()
+    get('#compare-result').hidden = true
+    notice.replaceChildren()
+    const help = get('#compare-help')
+    if (!requested && selected.length >= 2) {
+      requested = selected.map(({ dataset: d, field }) => `${d.id}@${d.release}:${field}`).join(',')
+    }
+    function save() {
+      const query = new URLSearchParams(location.search)
+      address(query)
+      history.replaceState(null, '', catalogURL(query))
+      resetCopy(get('#copy-catalog-link'))
+    }
+    save()
+    renderCards()
+    if (panel.hidden) return
+    help.textContent = !area || area.error
+      ? 'Apply an area up to 10° wide and 10° high. Then add two to four datasets from the list below.'
+      : 'Choose a field for each signal. Add up to four datasets from the list below.'
+    if (!area || area.error || !requested) return
+    controller = new AbortController()
+    const query = new URLSearchParams({ bbox: area.bbox, signals: requested })
+    load(`${api}/compare?${query}`, notice, result => {
+      const resolved = new URL(result.pinned).searchParams.get('signals')
+      if (!selected.length || requested !== resolved) {
+        requested = resolved
+        selected = result.signals.map(({ dataset, field }) => ({ dataset, field }))
+        save()
+        renderCards()
+      }
+      showOverlaps(result)
+    }, { signal: controller.signal, loading: 'Matching regional cells…' })
+  }
+
+  function open(visible) {
+    panel.hidden = !visible
+    toggle.setAttribute('aria-expanded', String(visible))
+    draw()
+  }
+
+  toggle.onclick = () => {
+    open(panel.hidden)
+    if (!panel.hidden && (!area || area.error)) editArea()
+  }
+
+  function update(nextArea, indexed, query) {
+    const changed = area?.bbox !== nextArea?.bbox
+    area = nextArea
+    toggle.hidden = indexed === 'false'
+    if (toggle.hidden && !panel.hidden) open(false)
+    else if (restoring && !toggle.hidden) open(true)
+    else if (!panel.hidden && changed) draw()
+    restoring = false
+    address(query)
+  }
+  return { button, update, refreshButtons }
+}
+
 function browse() {
   const index = get('#catalog-index')
   const form = index.querySelector('.index-tools')
@@ -145,7 +339,8 @@ function browse() {
   const toggle = get('#toggle-area')
   const clear = get('#clear-area')
   const copyLink = get('#copy-catalog-link')
-  const table = index.querySelector('table')
+  const table = index.querySelector('.dataset-table')
+  const comparison = comparisonPanel(() => { editArea(true); bounds.focus() })
   const rows = table.tBodies[0]
   const more = index.querySelector('.catalog-more')
   const empty = index.querySelector('.empty')
@@ -213,6 +408,9 @@ function browse() {
     if (search.value.trim()) query.set('q', search.value.trim())
     for (const select of filters) if (select.value) query.set(select.name, select.value)
     if (area) query.set('bbox', area.bbox)
+    const request = new URL(`${api}/datasets`)
+    request.search = query
+    comparison.update(area, indexed, query)
     history.replaceState(null, '', catalogURL(query))
     toggle.textContent = area && !area.error ? `Area: ${area.bbox.replaceAll(',', ', ')}` : 'Filter by area'
     clear.hidden = !area
@@ -221,8 +419,6 @@ function browse() {
       : modes[indexed]
     jsonLink.hidden = index.querySelector('.catalog-copy').hidden = !!area?.error
     if (area?.error) return
-    const request = new URL(`${api}/datasets`)
-    request.search = query
     if (indexed === 'all') request.searchParams.delete('indexed')
     else request.searchParams.set('indexed', indexed)
     request.searchParams.set('limit', '25')
@@ -232,7 +428,7 @@ function browse() {
     all.hidden = indexed === 'all' && !area
     all.textContent = area ? 'Search without area' : 'Search across all datasets'
     const across = new URLSearchParams(query)
-    if (area) across.delete('bbox')
+    if (area) { across.delete('bbox'); across.delete('signals') }
     else across.set('indexed', 'all')
     all.href = catalogURL(across)
     table.hidden = more.hidden = empty.hidden = true
@@ -242,8 +438,9 @@ function browse() {
     timer = setTimeout(() => pages(request.href, more, status, data => {
       const first = rows.rows.length
       const batch = document.createDocumentFragment()
-      for (const dataset of data) batch.append(datasetRow(dataset, query))
+      for (const dataset of data) batch.append(datasetRow(dataset, query, comparison))
       rows.append(batch)
+      comparison.refreshButtons()
       const shown = rows.rows.length
       table.hidden = !shown
       empty.hidden = !!shown
