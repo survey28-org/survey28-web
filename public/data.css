@@ -40,12 +40,12 @@
   min-height: 36px; padding-inline: 3px; font-weight: 500; color: var(--ink);
   overflow-wrap: anywhere; text-align: left; outline-offset: 0;
 }
-#toggle-area::before {
+:is(#toggle-area, #toggle-compare)::before {
   content: ''; display: inline-block; width: 6px; height: 6px; border: solid currentColor;
   border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(-45deg); margin: 0 9px 0 2px;
 }
-#toggle-area[aria-expanded=true]::before { transform: translateY(-3px) rotate(45deg) }
-#toggle-area[aria-expanded=true], #clear-area, .catalog-note button:hover { color: var(--oxide) }
+.catalog-note [aria-expanded=true]::before { transform: translateY(-3px) rotate(45deg) }
+.catalog-note [aria-expanded=true], #clear-area, .catalog-note button:hover { color: var(--oxide) }
 #clear-area:hover { text-decoration: underline; text-underline-offset: 3px }
 #area-filter {
   display: grid; grid-template-columns: auto minmax(0, 320px) auto; align-items: center;
@@ -77,6 +77,55 @@
 .dataset-table .source span { display: block; margin-top: 3px; font-size: 12px }
 .dataset-table .source .dataset-context { display: none }
 .dataset-table .source a:focus-visible { outline-offset: 3px }
+
+#comparison { margin: 0 0 22px; padding: 16px 0 20px; border-block: 1px solid var(--line); font-size: 13px }
+.compare-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px }
+.compare-head h2 { font-size: 27px; letter-spacing: -.02em }
+.compare-head h3 { font-size: 23px }
+.compare-head > a, .compare-head .data-links a, .pick-signal { color: var(--oxide); font-weight: 500 }
+#copy-compare { color: var(--ink); background: none; padding-inline: 0 }
+#comparison p { color: var(--dim); margin: 4px 0 0 }
+#signals:not(:empty) {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  margin-top: 16px; gap: 16px 22px;
+}
+.signal {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; grid-row: span 4;
+  grid-template-rows: subgrid; align-content: start; border-top: 2px solid var(--oxide); padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+.signal > a { font-weight: 550 }
+.signal > a:hover, .signal button:hover, #copy-compare:hover { color: var(--oxide) }
+.signal button { align-self: start; font-size: 12px; color: var(--dim); min-height: 32px }
+.signal :is(select, p, figure) { grid-column: 1 / -1 }
+#signals select { height: 36px; font: 12px var(--mono); margin: 1px; width: calc(100% - 2px) }
+#signals p { margin: 0; font-size: 12px }
+.signal figure { margin: 0; align-self: end; font-size: 12px }
+.signal svg { display: block; width: 100%; margin-block: 6px; background: var(--line); color: var(--oxide) }
+.signal rect { stroke: var(--paper); stroke-width: .7; vector-effect: non-scaling-stroke }
+.signal :is(.active, g:hover) rect { stroke: var(--ink); stroke-width: 3 }
+.signal figcaption { font: 11px var(--mono); display: flex; align-items: center; gap: 8px }
+.signal figcaption span { height: 5px; flex: 1; background: linear-gradient(90deg, color-mix(in srgb, var(--oxide) 14%, var(--line)), var(--oxide)) }
+.pick-signal { display: block; min-height: 32px; font-size: 13px }
+.pick-signal:hover, .signal button:hover { text-decoration: underline; text-underline-offset: 3px }
+.pick-signal:disabled { color: var(--dim); text-decoration: none; cursor: default }
+#compare-result { margin-top: 18px }
+#overlaps { overflow: auto; max-height: 380px; margin-top: 14px }
+#overlaps table { width: 100%; border-spacing: 0; font: 12px/1.5 var(--mono); text-align: left }
+#overlaps :is(th, td) { min-width: 170px; padding: 8px 10px; vertical-align: top; overflow-wrap: anywhere }
+#overlaps th { position: sticky; top: 0; background: var(--wash); font: 500 13px var(--sans) }
+#overlaps td { border-bottom: 1px solid var(--line) }
+#overlaps tr:hover td { background: var(--row-highlight) }
+#overlaps strong { font-size: 14px; font-weight: 550 }
+#overlaps span { display: block; font-size: 11px; color: var(--dim) }
+@media (max-width: 740px) {
+  #signals:not(:empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px }
+  .signal { grid-template-columns: 1fr; grid-row: span 5; font-size: 12px }
+  .signal button { justify-self: start }
+  #signals select, .pick-signal { min-height: 44px }
+  .signal figcaption { flex-wrap: wrap; gap: 3px }
+  #overlaps :is(th, td) { min-width: 145px; padding: 7px }
+}
 
 #dataset { font-size: 14px }
 #dataset .paper-head h2 { font-size: clamp(27px, 3vw, 36px); line-height: 1.08; letter-spacing: -.028em }

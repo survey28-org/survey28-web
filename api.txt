@@ -47,6 +47,22 @@ curl -fsS 'https://api.survey28.org/v1/observations?dataset=nt-drilling&limit=3'
 
 Each observation has a `dataset`, `release`, `id`, `bbox` and `properties`. Bounds describe regions, not individual sites. Compare the field definitions, units, coverage and suppression rules for each dataset. A missing record does not establish absence.
 
+## Compare signals across a region
+
+[Try Glengarry, Western Australia](https://survey28.org/data/catalog?bbox=118,-27.25,120,-25.75&signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median) · [Comparison JSON](https://api.survey28.org/v1/compare?bbox=118,-27.25,120,-25.75&signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median)
+
+```sh
+curl -fsS 'https://api.survey28.org/v1/compare?bbox=118.5,-26.5,119,-26&signals=au-mineral-occurrences:records,ga-gravity-201063:bouguer_median'
+```
+
+Use `GET /v1/compare` with a `bbox` up to 10° wide and 10° high. Supply `signals` as a comma-separated list of two to four distinct datasets, each with one field from its `fields` dictionary. Write `dataset:field` for current or `dataset@release:field` for a specific release. The response is a single object. Save its `pinned` URL to repeat the comparison.
+
+- `signals` follows your request order. Each entry contains the full `dataset` citation, `field` and `cells` keyed by observation ID. Use `dataset.fields[field]` for the definition and unit.
+- Each row in `overlaps` gives one cell ID per signal. Look up `signals[i].cells[row[i]]` for its original `bbox` and `value`. Cells must share positive area inside the search box. Unlike catalog searches, touching edges alone do not count.
+- Cells without a match are still available in `cells`. A shared cell with `null` lacks a reported value. Neither missing coverage nor a missing value means zero.
+
+The same coarse record can overlap several smaller cells. Repeated values are not additional measurements. Whole-cell counts are not clipped to the box. The service does not interpolate, calculate a deposit score or assume surveys are independent.
+
 ## Work with a sample in Python
 
 Read the release first, then use that exact version for a small page of observations. This example uses only the Python standard library.

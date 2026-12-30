@@ -39,6 +39,7 @@ function CatalogIndex() {
     <div className="catalog-note">
       <button type="button" id="toggle-area" aria-expanded="false" aria-controls="area-filter">Filter by area</button>
       <button type="button" id="clear-area" hidden>Clear area</button>
+      <button type="button" id="toggle-compare" aria-expanded="false" aria-controls="comparison">Compare signals</button>
       <span id="coverage" />
     </div>
     <form id="area-filter" aria-label="Filter datasets by area" hidden>
@@ -49,6 +50,27 @@ function CatalogIndex() {
       <span id="area-help">Use WGS84 decimal degrees. To cross the dateline, enter a west value greater than east.</span>
       <span id="area-error" role="alert" />
     </form>
+    <section id="comparison" aria-labelledby="compare-heading" hidden>
+      <div className="compare-head">
+        <h2 id="compare-heading">Regional comparison</h2>
+        <a href="/data/catalog?bbox=118,-27.25,120,-25.75&amp;signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median">Try Glengarry, Australia</a>
+      </div>
+      <p id="compare-help" />
+      <div id="signals" />
+      <div id="compare-status" role="status" />
+      <div id="compare-result" hidden>
+        <div className="compare-head">
+          <h3 id="overlap-count" />
+          <div className="data-links">
+            <a id="compare-json">Comparison JSON</a>
+            <CopyButton id="copy-compare" label="Copy pinned link" description="Copy comparison with fixed dataset releases" />
+          </div>
+        </div>
+        <p>Each grid fits the same area, north up, with its own scale. White cells have no reported value. Gray areas have no coverage.</p>
+        <p>Rows show overlaps, not independent samples. Each value covers its whole cell (west, south, east, north). Coarse cells can repeat.</p>
+        <div id="overlaps" tabIndex="0" role="region" aria-label="Shared cells, values and original bounds" />
+      </div>
+    </section>
     <div className="catalog-notice" id="facets-error" role="status" />
     <table className="sources dataset-table" aria-label="Matching datasets" hidden>
       <thead><tr>
