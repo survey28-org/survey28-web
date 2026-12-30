@@ -102,6 +102,14 @@ function datasetURL({ id, release }, query = new URLSearchParams()) {
   return catalogURL(selected)
 }
 
+function observationsURL({ id, release, fields }, query, limit) {
+  const selection = new URLSearchParams({ dataset: id, release })
+  if (query.has('bbox')) selection.set('bbox', query.get('bbox'))
+  if (fields.symbol && query.has('assay')) selection.set('symbol', query.get('assay'))
+  if (limit) selection.set('limit', limit)
+  return `${api}/observations?${selection}`
+}
+
 function datasetRow(dataset, query, comparison) {
   const row = element('tr', null, 'source')
   const title = element('th')
@@ -110,7 +118,15 @@ function datasetRow(dataset, query, comparison) {
     element('span', `${dataset.topic} · ${dataset.region}`, 'dataset-context'))
   const access = element('td', null, 'dataset-access')
   if (dataset.download) {
-    access.append(fileLink(dataset), element('span', records(dataset.count)))
+    access.append(fileLink(dataset))
+    if (dataset.matched) {
+      const matches = link(`${numbers.format(dataset.matched)} of ${numbers.format(dataset.count)} ${dataset.count === 1 ? 'record' : 'records'}`,
+        observationsURL(dataset, query))
+      matches.title = 'Open matching records as JSON'
+      const count = element('span')
+      count.append(matches)
+      access.append(count)
+    } else access.append(element('span', records(dataset.count)))
     access.append(comparison.button(dataset))
   } else {
     access.append(external('Publisher', dataset.source), element('span', 'Metadata only'))
@@ -234,7 +250,11 @@ function comparisonPanel(editArea) {
       if (selected.some(s => s.dataset.id === dataset.id)) return remove(dataset.id)
       requested = null
       const fields = Object.keys(dataset.fields)
-      const field = fields.find(key => key.includes('median')) ?? (fields.includes('records') ? 'records' : fields[0])
+      if (dataset.fields.symbol && !selected.some(s => s.dataset.fields.symbol)) {
+        symbol.value = get('select[name=assay]').value
+      }
+      const field = fields.find(key => key.includes('median') && !key.includes('year'))
+        ?? ['reports', 'holes', 'records'].find(key => fields.includes(key)) ?? fields[0]
       selected.push({ dataset, field })
       draw()
       if (selected.length >= 2) panel.scrollIntoView({ block: 'start' })
@@ -263,7 +283,10 @@ function comparisonPanel(editArea) {
         draw()
         cards.children[i].querySelector('select').focus({ preventScroll: true })
       }
-      const name = link(`${i + 1}. ${dataset.title}`, datasetURL(dataset, new URLSearchParams(location.search)))
+      const selection = new URLSearchParams(location.search)
+      if (dataset.fields.symbol && symbol.value) selection.set('assay', symbol.value)
+      else selection.delete('assay')
+      const name = link(`${i + 1}. ${dataset.title}`, datasetURL(dataset, selection))
       const definition = element('p', dataset.fields[field].description)
       const unit = dataset.fields[field].unit
       if (unit) definition.append(` Unit: ${unit}.`)
@@ -361,6 +384,7 @@ function browse() {
   const empty = index.querySelector('.empty')
   const all = get('#search-all')
   const filters = [...form.querySelectorAll('select')]
+  const assay = form.elements.assay
   const modes = {
     true: 'Regional observations with downloadable GeoParquet files.',
     false: 'Publisher metadata has no regional records. Applying an area switches to regional data.',
@@ -368,7 +392,7 @@ function browse() {
   }
   let indexed = Object.hasOwn(modes, params.get('indexed')) ? params.get('indexed') : 'true'
   let area = params.has('bbox') ? parseArea(params.get('bbox')) : null
-  if (area && indexed === 'false') indexed = 'true'
+  if ((area || params.has('assay')) && indexed === 'false') indexed = 'true'
   let controller, timer
   index.hidden = false
   search.value = params.get('q') ?? ''
@@ -387,9 +411,9 @@ function browse() {
     get('#total-count').textContent = numbers.format(total)
     for (const select of filters) {
       const value = select.value
-      const options = select.name === 'topic' ? topics : regions
+      const options = { topic: topics, region: regions, assay: symbols }[select.name]
       select.length = 1
-      for (const text of options) select.add(new Option(text, text))
+      for (const text of options) select.add(new Option(select === assay ? `${text} assays` : text, text))
       if (value && !options.includes(value)) select.add(new Option(value, value))
       select.value = value
       select.disabled = false
@@ -427,12 +451,17 @@ function browse() {
     if (area) query.set('bbox', area.bbox)
     const request = new URL(`${api}/datasets`)
     request.search = query
+    // Browsing other sources must not silently change a pinned comparison.
+    if (assay.value) {
+      request.searchParams.delete('assay')
+      request.searchParams.set('symbol', assay.value)
+    }
     comparison.update(area, indexed, query)
     history.replaceState(null, '', catalogURL(query))
     toggle.textContent = area && !area.error ? `Area: ${area.bbox.replaceAll(',', ', ')}` : 'Filter by area'
     clear.hidden = !area
     get('#coverage').textContent = area?.error ? 'Correct or clear the area to search.'
-      : area ? 'Each match has a regional cell that intersects this area. Record counts and downloads cover whole releases.'
+      : area || assay.value ? `Record links open matching JSON. ${area ? 'Cells touching the area count. ' : ''}GeoParquet covers the whole release.`
       : modes[indexed]
     jsonLink.hidden = index.querySelector('.catalog-copy').hidden = !!area?.error
     if (area?.error) return
@@ -442,10 +471,11 @@ function browse() {
     jsonLink.href = request.href
     agentCopy(get('#copy-catalog'), request.href)
     resetCopy(copyLink)
-    all.hidden = indexed === 'all' && !area
-    all.textContent = area ? 'Search without area' : 'Search across all datasets'
+    all.hidden = indexed === 'all' && !area && !assay.value
+    all.textContent = assay.value ? 'Search all elements' : area ? 'Search without area' : 'Search across all datasets'
     const across = new URLSearchParams(query)
-    if (area) { across.delete('bbox'); across.delete('signals'); across.delete('symbol') }
+    if (assay.value) across.delete('assay')
+    else if (area) { across.delete('bbox'); across.delete('signals'); across.delete('symbol') }
     else across.set('indexed', 'all')
     all.href = catalogURL(across)
     table.hidden = more.hidden = empty.hidden = true
@@ -472,6 +502,7 @@ function browse() {
     if (indexed === value) return
     indexed = value
     if (indexed === 'false') {
+      assay.value = ''
       area = null
       editArea(false)
     }
@@ -502,7 +533,10 @@ function browse() {
   })
   if (area?.error) editArea(true)
   form.addEventListener('submit', event => { event.preventDefault(); update() })
-  for (const select of filters) select.addEventListener('change', () => update())
+  for (const select of filters) select.addEventListener('change', () => {
+    if (assay.value && indexed === 'false') choose('true')
+    else update()
+  })
   update()
 }
 
@@ -541,13 +575,14 @@ function showDataset(dataset) {
   const { id, release, count, bbox, publisher, source, title, fields, retrieved, published } = dataset
   const endpoint = `${api}/datasets/${id}`
   const metadata = `${endpoint}?release=${release}`
-  const request = count ? `${api}/observations?dataset=${id}&release=${release}&limit=3` : metadata
+  const request = count ? observationsURL(dataset, params, 3) : metadata
+  const filtered = count && (params.has('bbox') || (fields.symbol && params.has('assay')))
   const detail = get('#dataset')
   document.title = `${title} · Survey 28`
   jsonLink.href = metadata
   jsonLink.textContent = 'Metadata JSON'
   get('#permalink').href = datasetURL(dataset)
-  agentCopy(get('#copy-dataset'), metadata)
+  agentCopy(get('#copy-dataset'), filtered ? request : metadata)
   detail.querySelector('.eyebrow').textContent = `${dataset.topic} · ${dataset.region} · ${count ? records(count) : 'Metadata only'}`
   detail.querySelector('h2').textContent = title
   const credit = detail.querySelector('.credit')
@@ -572,6 +607,11 @@ function showDataset(dataset) {
   fact('Dataset', element('code', id))
   fact('Release', element('code', release))
   fact('License', external(dataset.license, dataset.license_url))
+  if (filtered) {
+    const filters = new URL(request).searchParams
+    const selection = [filters.get('symbol'), filters.get('bbox')].filter(Boolean).join(' · ')
+    fact('Preview', `${selection} · `, link('Matching records (JSON)', observationsURL(dataset, params)))
+  }
   if (bbox) {
     const area = catalogURL(new URLSearchParams({ bbox: bbox.join(',') }))
     fact('Bounds', `${bbox.join(', ')} (WGS84 · west, south, east, north) `,
@@ -597,6 +637,11 @@ function showDataset(dataset) {
     const preview = get('#preview')
     preview.hidden = false
     onOpen(preview, () => load(request, preview.querySelector('[role=status]'), page => previewRows(page.data)))
+    if (filtered) {
+      preview.querySelector('summary').textContent = 'Matching records · first three'
+      detail.querySelector('#fields').before(preview)
+      preview.open = true
+    }
   }
   const versions = get('#versions')
   const latest = new URLSearchParams(params)

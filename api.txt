@@ -12,10 +12,14 @@ curl -fsS 'https://api.survey28.org/v1/datasets?indexed=true&limit=5'
 
 `GET /v1/datasets` lists current releases. Use `q` for a substring in the title, description or publisher. For `topic` and `region`, use values from `/v1/facets`. URL-encode search terms. Set `indexed=true` for datasets with regional observations or `indexed=false` for metadata only. Omit `indexed` to search both.
 
-To [find datasets in an area](https://survey28.org/data/catalog?bbox=110,-45,155,-10), add `bbox=west,south,east,north` in WGS84 decimal degrees. A dataset matches if at least one regional cell touches or overlaps the box, not just because the dataset’s outer bounds overlap it. Counts and downloads still cover the whole release. Combine `bbox` with other filters, but not `indexed=false` (HTTP 400).
+To [find datasets in an area](https://survey28.org/data/catalog?bbox=110,-45,155,-10), add `bbox=west,south,east,north` in WGS84 decimal degrees. A dataset matches if at least one regional cell touches or overlaps the box, not just because the dataset’s outer bounds overlap it.
+
+To [find copper assays in the western US](https://survey28.org/data/catalog?bbox=-120,35,-115,40&assay=Cu), combine `bbox` with `symbol=Cu` in the API. Choose a case-sensitive chemical symbol from `/v1/facets`. A record must satisfy both filters. This searches by assayed element, not mentions in a title. An assay can be below detection.
+
+With `bbox` or `symbol`, `matched` counts matching regional records. It does not count individual samples, reports or unique sites. `count` and the GeoParquet download still cover the whole release. Neither filter works with `indexed=false` (HTTP 400). Open the record count in the catalog to read the matching JSON, or apply the same filters to `/v1/observations` with the dataset ID and release.
 
 ```sh
-curl -fsS 'https://api.survey28.org/v1/datasets?bbox=110,-45,155,-10&limit=5'
+curl -fsS 'https://api.survey28.org/v1/datasets?bbox=-120,35,-115,40&symbol=Cu'
 ```
 
 For both datasets and observations, use longitudes from −180 to 180 and latitudes from −90 to 90. South must be less than north. To cross the dateline, use a west value greater than east, for example `bbox=177,-40,-177,0`. Equal longitudes and `180` to `-180` have zero width and are invalid.

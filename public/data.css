@@ -21,7 +21,7 @@
 #catalog-index .choices { --button-height: 40px }
 #catalog-index .choices small { margin-left: 3px; font: 11px/1.4 var(--mono) }
 #catalog-index .index-tools {
-  display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(116px, .7fr) auto;
   padding: 0; border: none; margin-top: 14px; gap: 14px;
 }
 #catalog-index :is(.index-tools__search, select) { width: 100%; min-width: 0; margin: 0 }
@@ -181,8 +181,10 @@
   .data-heading { margin: 14px 0 12px }
   .data-heading nav a { min-height: 44px }
   .data-links a, .dataset-files a { min-height: 44px }
-  #catalog-index .index-tools { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; margin-top: 10px }
-  #catalog-index .index-tools__search { grid-column: 1 / -1 }
+  #catalog-index .index-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .58fr) auto; gap: 8px; margin-top: 10px }
+  #catalog-index .index-tools__search { grid-column: 1 / 4 }
+  #clear-filters { grid-column: 4; grid-row: 1 }
+  #catalog-index .index-tools select:last-of-type { grid-column: 3 / 5 }
   #catalog-index .choices { --button-height: 48px; --gutter: 7px; font-size: 13px }
   #catalog-index .tools { gap: 6px; flex-wrap: wrap }
   .catalog-copy { margin-left: auto }
@@ -204,6 +206,7 @@
   .data-heading .data-links { font-size: 12px }
   #catalog-index .choices { --gutter: 6px; font-size: 12px }
   #catalog-index .choices small { display: block; margin: 0 }
+  #catalog-index .index-tools select { padding-inline: 5px; font-size: 12px }
   .catalog-note { margin-block: 4px 12px; font-size: 12px }
   #coverage { width: 100% }
   #area-filter { grid-template-columns: minmax(0, 1fr) }
