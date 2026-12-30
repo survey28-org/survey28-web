@@ -34,6 +34,7 @@ function CatalogIndex() {
       <Search label="Search by dataset title, description or publisher" placeholder="Search title, description or publisher" />
       <select name="topic" aria-label="Topic"><option value="">All topics</option></select>
       <select name="region" aria-label="Region"><option value="">All regions</option></select>
+      <select name="assay" aria-label="Find datasets by assay element"><option value="">Any element</option></select>
       <a id="clear-filters" href="/data/catalog">Reset</a>
     </form>
     <div className="catalog-note">
@@ -56,7 +57,7 @@ function CatalogIndex() {
         <a href="/data/catalog?bbox=118,-27.25,120,-25.75&amp;signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median">Try Glengarry, Australia</a>
       </div>
       <p id="compare-help" />
-      <label id="element-filter" hidden>Assay element
+      <label id="element-filter" hidden>Compare assays
         <select id="symbol"><option value="">All elements</option></select>
         <span>Only matching elements are paired. Check sample material and methods before comparing concentrations.</span>
       </label>
