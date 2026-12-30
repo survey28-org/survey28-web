@@ -70,7 +70,17 @@ Use `GET /v1/compare` with a `bbox` up to 10° wide and 10° high. Supply `signa
 
 The same coarse record can overlap several smaller cells. Repeated values are not additional measurements. Matching is spatial, not temporal: three survey years against three intervals in one cell give nine combinations, not nine locations. Check dates and methods before interpreting them. Whole-cell counts are not clipped to the box. The service does not interpolate, calculate a deposit score or assume surveys are independent.
 
+### Read exploration history
+
+[Compare Québec reports, drillholes and bedrock](https://survey28.org/data/catalog?bbox=-79,47,-78,48&signals=ckan-7dcb80a6-eb36-47fd-88d7-5f61562cc48a:reports,ckan-2f367972-7a55-47f9-aaa6-6d3939b7136f:holes,ckan-d4f80bd3-17e3-a7e8-4bfe-d22a430678d5:mafic_volcanic_km2). `context.first_drill_year` is the earliest supported drilling year. The archive reports `first_publication_year` and `first_dissemination_year` separately. A report counts once by an assigned point on its footprint, even if it covers many cells. A shared cell does not link a report to a hole.
+
+[Compare Western Australian filings and drilling](https://survey28.org/data/catalog?bbox=118,-27,119,-26&signals=ckan-c2f966a2-22c4-415e-81e8-0d997d160c43:reports,ckan-b1fbb22b-bd3f-419f-a577-e2bcb9e6c90c:holes). Here `first_period_end_year` dates the reporting period, not drilling. Work and commodity tags identify catalogue entries, not confirmed finds. Use the `Library` link or source in the dataset methodology to check the publisher’s archive and rights to individual files.
+
 ### Regional examples
+
+- [Ireland: lithium in stream sediment, magnetics and resistivity](https://survey28.org/data/catalog?bbox=-7.75,52,-6,53.5&symbol=Li&signals=ckan-66ba24fb-46c4-4246-a9c4-b4a4d2649a94:median,ckan-815940e0-44ea-4134-965a-55a99a338295:tmi_median,ckan-2fbd0d12-d435-4c71-b4e1-13da2964160c:res3_median). Lithium comes from 1986–1990 sampling. The other measurements come from later airborne grids.
+- [Alaska: airborne profiles and global magnetics](https://survey28.org/data/catalog?bbox=-148,60,-147,60.75&signals=usgs-flight-ak-3069:median_nt,emag2:median). Check `flown`, `channel` and `component` before comparing values. Channels can share flight lines.
+- [Japan: mapped units and magnetics](https://survey28.org/data/catalog?bbox=137.5,35,138,35.5&signals=gsj-japan-seamless-v2:area_km2,emag2:median). Each unit has its own area. Trace records have lengths instead.
 
 - [Québec: drilling, mafic volcanic rocks and till cover](https://survey28.org/data/catalog?bbox=-79,47,-76,50&signals=ckan-2f367972-7a55-47f9-aaa6-6d3939b7136f:holes,ckan-d4f80bd3-17e3-a7e8-4bfe-d22a430678d5:mafic_volcanic_km2,ckan-317ebf06-e053-b10f-6092-bfe0c1af8703:till_blanket_km2). Drilling density reflects where people looked.
 - [East Africa: fault traces, igneous units and magnetics](https://survey28.org/data/catalog?bbox=32,-18,36,-15&signals=doi-10-1594-pangaea-937401:fault_km,doi-10-5066-p9rgtrmc:igneous_km2,emag2:median). Interpretations can share source surveys.

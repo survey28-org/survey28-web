@@ -54,7 +54,11 @@ function CatalogIndex() {
     <section id="comparison" aria-labelledby="compare-heading" hidden>
       <div className="compare-head">
         <h2 id="compare-heading">Regional comparison</h2>
-        <a href="/data/catalog?bbox=118,-27.25,120,-25.75&amp;signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median">Try Glengarry, Australia</a>
+        <div className="data-links">
+          <a href="/data/catalog?bbox=118,-27.25,120,-25.75&amp;signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median">Glengarry minerals</a>
+          <a href="/data/catalog?bbox=-79,47,-78,48&amp;signals=ckan-7dcb80a6-eb36-47fd-88d7-5f61562cc48a:reports,ckan-2f367972-7a55-47f9-aaa6-6d3939b7136f:holes,ckan-d4f80bd3-17e3-a7e8-4bfe-d22a430678d5:mafic_volcanic_km2">Québec reports</a>
+          <a href="/data/catalog?bbox=-7.75,52,-6,53.5&amp;symbol=Li&amp;signals=ckan-66ba24fb-46c4-4246-a9c4-b4a4d2649a94:median,ckan-815940e0-44ea-4134-965a-55a99a338295:tmi_median,ckan-2fbd0d12-d435-4c71-b4e1-13da2964160c:res3_median">Irish lithium</a>
+        </div>
       </div>
       <p id="compare-help" />
       <label id="element-filter" hidden>Compare assays
