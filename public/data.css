@@ -85,6 +85,9 @@
 .compare-head > a, .compare-head .data-links a, .pick-signal { color: var(--oxide); font-weight: 500 }
 #copy-compare { color: var(--ink); background: none; padding-inline: 0 }
 #comparison p { color: var(--dim); margin: 4px 0 0 }
+#element-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; font-weight: 500 }
+#catalog-index #symbol { width: 148px; height: 38px; font-weight: 400 }
+#element-filter span { color: var(--dim); font-weight: 400 }
 #signals:not(:empty) {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   margin-top: 16px; gap: 16px 22px;

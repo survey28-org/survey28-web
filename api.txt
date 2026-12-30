@@ -47,6 +47,8 @@ curl -fsS 'https://api.survey28.org/v1/observations?dataset=nt-drilling&limit=3'
 
 Each observation has a `dataset`, `release`, `id`, `bbox` and `properties`. Bounds describe regions, not individual sites. Compare the field definitions, units, coverage and suppression rules for each dataset. A missing record does not establish absence.
 
+For chemical assays, use `symbol=Cu` or another exact element symbol listed by `/v1/facets`. [Read regional copper assays](https://api.survey28.org/v1/observations?dataset=global-whole-rock-assays&symbol=Cu&limit=5). The observations filter only returns records with that `properties.symbol`. Check laboratory methods, material and the treatment of detection limits before comparing values.
+
 ## Compare signals across a region
 
 [Try Glengarry, Western Australia](https://survey28.org/data/catalog?bbox=118,-27.25,120,-25.75&signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median) · [Comparison JSON](https://api.survey28.org/v1/compare?bbox=118,-27.25,120,-25.75&signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median)
@@ -60,8 +62,16 @@ Use `GET /v1/compare` with a `bbox` up to 10° wide and 10° high. Supply `signa
 - `signals` follows your request order. Each entry contains the full `dataset` citation, `field` and `cells` keyed by observation ID. Use `dataset.fields[field]` for the definition and unit.
 - Each row in `overlaps` gives one cell ID per signal. Look up `signals[i].cells[row[i]]` for its original `bbox` and `value`. Cells must share positive area inside the search box. Unlike catalog searches, touching edges alone do not count.
 - Cells without a match are still available in `cells`. A shared cell with `null` lacks a reported value. Neither missing coverage nor a missing value means zero.
+- `context` identifies the study, analytical method, sample support, sheet or time period when applicable. Two assay signals only match on the same element. Add `symbol=Cu` to constrain assays to copper without losing the other maps in the comparison. A selection exceeding 5,000 matches at any stage returns HTTP 400 instead of partial evidence. Select a symbol or a smaller area.
 
 The same coarse record can overlap several smaller cells. Repeated values are not additional measurements. Matching is spatial, not temporal: three survey years against three intervals in one cell give nine combinations, not nine locations. Check dates and methods before interpreting them. Whole-cell counts are not clipped to the box. The service does not interpolate, calculate a deposit score or assume surveys are independent.
+
+### Regional examples
+
+- [Québec: drilling, mafic volcanic rocks and till cover](https://survey28.org/data/catalog?bbox=-79,47,-76,50&signals=ckan-2f367972-7a55-47f9-aaa6-6d3939b7136f:holes,ckan-d4f80bd3-17e3-a7e8-4bfe-d22a430678d5:mafic_volcanic_km2,ckan-317ebf06-e053-b10f-6092-bfe0c1af8703:till_blanket_km2). Drilling density reflects where people looked.
+- [East Africa: fault traces, igneous units and magnetics](https://survey28.org/data/catalog?bbox=32,-18,36,-15&signals=doi-10-1594-pangaea-937401:fault_km,doi-10-5066-p9rgtrmc:igneous_km2,emag2:median). Interpretations can share source surveys.
+- [Western Australia: kaolin response, drilling and gravity](https://survey28.org/data/catalog?bbox=118,-27.25,120,-25.75&signals=doi-10-4225-25-560e19d4926f4:kaolin_p50,ckan-b1fbb22b-bd3f-419f-a577-e2bcb9e6c90c:holes,ga-gravity-201063:bouguer_median). The satellite index measures a relative surface response, not mineral grade.
+- [Western US: copper in archived ore and soils](https://survey28.org/data/catalog?bbox=-120,35,-115,40&symbol=Cu&signals=doi-10-5066-p9z3xl6d:median_low,us-soil-geochemistry:surface_median_low). Both show lower bounds in mg/kg. Targeted specimens and soil samples represent different populations.
 
 ## Work with a sample in Python
 
