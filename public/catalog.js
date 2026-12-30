@@ -150,7 +150,7 @@ function showOverlaps({ signals, overlaps, bbox, pinned }) {
     const count = Object.keys(signal.cells).length
     const reported = Object.values(signal.cells).filter(cell => cell.value !== null).length
     const figure = element('figure')
-    figure.append(element('div', `${numbers.format(reported)} of ${numbers.format(count)} cells with values`))
+    figure.append(element('div', `${numbers.format(reported)} of ${numbers.format(count)} records with values`))
     card.append(figure)
     return signalMap(figure, bbox, signal)
   })
@@ -160,7 +160,7 @@ function showOverlaps({ signals, overlaps, bbox, pinned }) {
   resetCopy(copy)
   copy.onclick = () => copyText(copy, location.origin + catalog + new URL(pinned).search)
   get('#overlap-count').textContent = overlaps.length
-    ? `${numbers.format(overlaps.length)} shared intersection${overlaps.length === 1 ? '' : 's'}` : 'No cells overlap across all signals'
+    ? `${numbers.format(overlaps.length)} spatial match${overlaps.length === 1 ? '' : 'es'}` : 'No cells overlap across all signals'
   const container = get('#overlaps')
   container.replaceChildren()
   container.hidden = !overlaps.length
