@@ -15,6 +15,7 @@ export function signalMap(container, [west, south, east, north], { cells, datase
   const records = Object.entries(cells)
   const groups = Map.groupBy(records, ([, cell]) => cell.bbox.join(','))
   const repeated = groups.size !== records.length
+  const mixed = new Set(records.map(([, cell]) => cell.context.symbol)).size > 1
   const pattern = `repeated-${dataset.id}`
   if (repeated) {
     const hatch = svg('pattern', { id: pattern, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' })
@@ -24,7 +25,7 @@ export function signalMap(container, [west, south, east, north], { cells, datase
   const values = []
   for (const entries of groups.values()) {
     const { value } = entries[0][1]
-    if (entries.length === 1 && Number.isFinite(value)) values.push(value)
+    if (!mixed && entries.length === 1 && Number.isFinite(value)) values.push(value)
   }
   const min = Math.min(...values)
   const max = Math.max(...values)
@@ -58,6 +59,7 @@ export function signalMap(container, [west, south, east, north], { cells, datase
     const ramp = document.createElement('span')
     legend.append(String(min), ramp, String(max))
   } else if (values.length) legend.textContent = `Solid fill: ${min}`
+  else if (mixed) legend.textContent = 'Select an element for a numeric scale.'
   else if (!repeated) legend.textContent = rects.size ? 'No numeric values' : 'No coverage'
   container.append(frame, legend)
   if (repeated) container.append('Hatching: multiple records. Matched by area, not date.')

@@ -56,6 +56,10 @@ function CatalogIndex() {
         <a href="/data/catalog?bbox=118,-27.25,120,-25.75&amp;signals=au-mineral-occurrences:records,doi-10-4225-25-589c621eabc29:median_nt,ga-gravity-201063:bouguer_median">Try Glengarry, Australia</a>
       </div>
       <p id="compare-help" />
+      <label id="element-filter" hidden>Assay element
+        <select id="symbol"><option value="">All elements</option></select>
+        <span>Only matching elements are paired. Check sample material and methods before comparing concentrations.</span>
+      </label>
       <div id="signals" />
       <div id="compare-status" role="status" />
       <div id="compare-result" hidden>

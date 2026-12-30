@@ -150,7 +150,7 @@ function showOverlaps({ signals, overlaps, bbox, pinned }) {
     const count = Object.keys(signal.cells).length
     const reported = Object.values(signal.cells).filter(cell => cell.value !== null).length
     const figure = element('figure')
-    figure.append(element('div', `${numbers.format(reported)} of ${numbers.format(count)} records with values`))
+    figure.append(element('div', `${numbers.format(reported)} of ${numbers.format(count)} record${count === 1 ? '' : 's'} with values`))
     card.append(figure)
     return signalMap(figure, bbox, signal)
   })
@@ -185,8 +185,12 @@ function showOverlaps({ signals, overlaps, bbox, pinned }) {
     const row = body.insertRow()
     row.onpointerenter = () => highlight(ids)
     for (const [i, id] of ids.entries()) {
-      const { bbox, value } = signals[i].cells[id]
-      row.insertCell().append(element('strong', value ?? 'Not reported'), element('span', `Cell ${id}`), element('span', bbox.join(', ')))
+      const { bbox, value, context } = signals[i].cells[id]
+      const cell = row.insertCell()
+      cell.append(element('strong', value ?? 'Not reported'))
+      const dimensions = Object.entries(context).map(([key, v]) => `${key.replaceAll('_', ' ')}: ${v}`)
+      if (dimensions.length) cell.append(element('span', dimensions.join(' · ')))
+      cell.append(element('span', `Cell ${id}`), element('span', bbox.join(', ')))
     }
   }
   body.onpointerleave = () => highlight([])
@@ -198,6 +202,9 @@ function comparisonPanel(editArea) {
   const toggle = get('#toggle-compare')
   const cards = get('#signals')
   const notice = get('#compare-status')
+  const symbol = get('#symbol')
+  if (params.get('symbol')) symbol.add(new Option(params.get('symbol'), params.get('symbol'), true, true))
+  symbol.onchange = () => draw()
   let requested = params.get('signals')
   let selected = []
   let area, controller
@@ -267,12 +274,18 @@ function comparisonPanel(editArea) {
   }
 
   function address(query) {
-    if (!panel.hidden && requested && area && !area.error) query.set('signals', requested)
+    const active = !panel.hidden && requested && area && !area.error
+    if (active) query.set('signals', requested)
     else query.delete('signals')
+    if (active && symbol.value) query.set('symbol', symbol.value)
+    else query.delete('symbol')
   }
 
   function draw() {
     controller?.abort()
+    const assays = selected.some(s => s.dataset.fields.symbol)
+    get('#element-filter').hidden = !assays && !(requested && !selected.length)
+    if (!assays && selected.length) symbol.value = ''
     get('#compare-result').hidden = true
     notice.replaceChildren()
     const help = get('#compare-help')
@@ -294,11 +307,13 @@ function comparisonPanel(editArea) {
     if (!area || area.error || !requested) return
     controller = new AbortController()
     const query = new URLSearchParams({ bbox: area.bbox, signals: requested })
+    if (symbol.value) query.set('symbol', symbol.value)
     load(`${api}/compare?${query}`, notice, result => {
       const resolved = new URL(result.pinned).searchParams.get('signals')
       if (!selected.length || requested !== resolved) {
         requested = resolved
         selected = result.signals.map(({ dataset, field }) => ({ dataset, field }))
+        get('#element-filter').hidden = !selected.some(s => s.dataset.fields.symbol)
         save()
         renderCards()
       }
@@ -364,7 +379,9 @@ function browse() {
   }
 
   // Counts describe the entire catalog, not the current result page.
-  load(`${api}/facets`, get('#facets-error'), ({ topics, regions, indexed, total }) => {
+  load(`${api}/facets`, get('#facets-error'), ({ topics, regions, symbols, indexed, total }) => {
+    const symbol = get('#symbol')
+    for (const key of symbols) if (key !== symbol.value) symbol.add(new Option(key, key))
     get('#indexed-count').textContent = numbers.format(indexed)
     get('#metadata-count').textContent = numbers.format(total - indexed)
     get('#total-count').textContent = numbers.format(total)
@@ -428,7 +445,7 @@ function browse() {
     all.hidden = indexed === 'all' && !area
     all.textContent = area ? 'Search without area' : 'Search across all datasets'
     const across = new URLSearchParams(query)
-    if (area) { across.delete('bbox'); across.delete('signals') }
+    if (area) { across.delete('bbox'); across.delete('signals'); across.delete('symbol') }
     else across.set('indexed', 'all')
     all.href = catalogURL(across)
     table.hidden = more.hidden = empty.hidden = true
