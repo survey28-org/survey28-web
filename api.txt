@@ -12,6 +12,14 @@ curl -fsS 'https://api.survey28.org/v1/datasets?indexed=true&limit=5'
 
 `GET /v1/datasets` lists current releases. Use `q` for a substring in the title, description or publisher. For `topic` and `region`, use values from `/v1/facets`. URL-encode search terms. Set `indexed=true` for datasets with regional observations or `indexed=false` for metadata only. Omit `indexed` to search both.
 
+To [find datasets in an area](https://survey28.org/data/catalog?bbox=110,-45,155,-10), add `bbox=west,south,east,north` in WGS84 decimal degrees. A dataset matches if at least one regional cell touches or overlaps the box, not just because the dataset’s outer bounds overlap it. Counts and downloads still cover the whole release. Combine `bbox` with other filters, but not `indexed=false` (HTTP 400).
+
+```sh
+curl -fsS 'https://api.survey28.org/v1/datasets?bbox=110,-45,155,-10&limit=5'
+```
+
+For both datasets and observations, use longitudes from −180 to 180 and latitudes from −90 to 90. South must be less than north. To cross the dateline, use a west value greater than east, for example `bbox=177,-40,-177,0`. Equal longitudes and `180` to `-180` have zero width and are invalid.
+
 List responses contain `data` and `next`. Follow the full `next` URL without changing its cursor or filters. Stop when `next` is null. Use `limit` for page size (default 50, maximum 200). On an HTTP error, inspect `error.code` and `error.message`; an error is not an empty result.
 
 ## Pin a release

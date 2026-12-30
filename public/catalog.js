@@ -117,10 +117,34 @@ function datasetRow(dataset, query) {
   return row
 }
 
+function parseArea(value) {
+  const parts = value.replaceAll('−', '-').split(',').map(part => part.trim())
+  if (parts.length !== 4 || parts.some(part => !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part))) {
+    return { bbox: value, error: 'Enter four decimal numbers separated by commas: west, south, east, north.' }
+  }
+  const [west, south, east, north] = parts.map(Number)
+  let error
+  if (Math.abs(west) > 180 || Math.abs(east) > 180) {
+    error = 'West and east must be between −180 and 180.'
+  } else if (Math.abs(south) > 90 || Math.abs(north) > 90) {
+    error = 'South and north must be between −90 and 90.'
+  } else if (south >= north) {
+    error = 'South must be less than north.'
+  } else if (west === east || (west === 180 && east === -180)) {
+    error = 'West and east must describe an area with nonzero width.'
+  }
+  return { bbox: parts.join(',').replaceAll('+', ''), error }
+}
+
 function browse() {
   const index = get('#catalog-index')
-  const search = index.querySelector('input')
-  const form = index.querySelector('form')
+  const form = index.querySelector('.index-tools')
+  const search = form.querySelector('input')
+  const areaForm = get('#area-filter')
+  const bounds = get('#bbox')
+  const toggle = get('#toggle-area')
+  const clear = get('#clear-area')
+  const copyLink = get('#copy-catalog-link')
   const table = index.querySelector('table')
   const rows = table.tBodies[0]
   const more = index.querySelector('.catalog-more')
@@ -129,10 +153,12 @@ function browse() {
   const filters = [...form.querySelectorAll('select')]
   const modes = {
     true: 'Regional observations with downloadable GeoParquet files.',
-    false: 'Publisher records only. Follow the source link for access and terms.',
+    false: 'Publisher metadata has no regional records. Applying an area switches to regional data.',
     all: 'Regional datasets and publisher metadata. Open a title for methods, terms and release history.',
   }
   let indexed = Object.hasOwn(modes, params.get('indexed')) ? params.get('indexed') : 'true'
+  let area = params.has('bbox') ? parseArea(params.get('bbox')) : null
+  if (area && indexed === 'false') indexed = 'true'
   let controller, timer
   index.hidden = false
   search.value = params.get('q') ?? ''
@@ -158,6 +184,26 @@ function browse() {
     }
   }, { loading: '', failure: 'Could not load the topic and region lists.' })
 
+  function areaError(message) {
+    bounds.setAttribute('aria-invalid', String(!!message))
+    get('#area-error').textContent = message ?? ''
+  }
+
+  function editArea(open) {
+    toggle.setAttribute('aria-expanded', String(open))
+    areaForm.hidden = !open
+    bounds.value = area?.bbox ?? ''
+    areaError(open ? area?.error : '')
+  }
+
+  function applyArea(next) {
+    area = next
+    editArea(false)
+    toggle.focus()
+    if (area && indexed === 'false') choose('true')
+    else update()
+  }
+
   function update(delay = 0) {
     clearTimeout(timer)
     controller?.abort()
@@ -166,7 +212,15 @@ function browse() {
     if (indexed !== 'true') query.set('indexed', indexed)
     if (search.value.trim()) query.set('q', search.value.trim())
     for (const select of filters) if (select.value) query.set(select.name, select.value)
+    if (area) query.set('bbox', area.bbox)
     history.replaceState(null, '', catalogURL(query))
+    toggle.textContent = area && !area.error ? `Area: ${area.bbox.replaceAll(',', ', ')}` : 'Filter by area'
+    clear.hidden = !area
+    get('#coverage').textContent = area?.error ? 'Correct or clear the area to search.'
+      : area ? 'Each match has a regional cell that intersects this area. Record counts and downloads cover whole releases.'
+      : modes[indexed]
+    jsonLink.hidden = index.querySelector('.catalog-copy').hidden = !!area?.error
+    if (area?.error) return
     const request = new URL(`${api}/datasets`)
     request.search = query
     if (indexed === 'all') request.searchParams.delete('indexed')
@@ -174,10 +228,12 @@ function browse() {
     request.searchParams.set('limit', '25')
     jsonLink.href = request.href
     agentCopy(get('#copy-catalog'), request.href)
-    get('#coverage').textContent = modes[indexed]
-    all.hidden = indexed === 'all'
+    resetCopy(copyLink)
+    all.hidden = indexed === 'all' && !area
+    all.textContent = area ? 'Search without area' : 'Search across all datasets'
     const across = new URLSearchParams(query)
-    across.set('indexed', 'all')
+    if (area) across.delete('bbox')
+    else across.set('indexed', 'all')
     all.href = catalogURL(across)
     table.hidden = more.hidden = empty.hidden = true
     rows.replaceChildren()
@@ -201,9 +257,36 @@ function browse() {
   const choose = bindChoices('access', value => {
     if (indexed === value) return
     indexed = value
+    if (indexed === 'false') {
+      area = null
+      editArea(false)
+    }
     update()
   })
   choose(indexed)
+  copyLink.onclick = () => copyText(copyLink, location.href)
+  toggle.onclick = () => {
+    editArea(areaForm.hidden)
+    if (!areaForm.hidden) bounds.focus()
+  }
+  clear.onclick = () => applyArea(null)
+  bounds.addEventListener('input', () => areaError(''))
+  areaForm.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return
+    editArea(false)
+    toggle.focus()
+  })
+  areaForm.addEventListener('submit', event => {
+    event.preventDefault()
+    const next = parseArea(bounds.value)
+    if (next.error) {
+      areaError(next.error)
+      bounds.focus()
+      return
+    }
+    applyArea(next)
+  })
+  if (area?.error) editArea(true)
   form.addEventListener('submit', event => { event.preventDefault(); update() })
   for (const select of filters) select.addEventListener('change', () => update())
   update()
@@ -267,15 +350,19 @@ function showDataset(dataset) {
     published && `Published ${published}.`, `Retrieved ${retrieved}.`,
     `License: ${dataset.license}.`, get('#permalink').href,
   ].filter(Boolean).join(' '))
-  function fact(label, value) {
+  function fact(label, ...values) {
     const entry = element('dd')
-    entry.append(value)
+    entry.append(...values)
     get('#provenance').append(element('dt', label), entry)
   }
   fact('Dataset', element('code', id))
   fact('Release', element('code', release))
   fact('License', external(dataset.license, dataset.license_url))
-  if (bbox) fact('Bounds', `${bbox.join(', ')} (WGS84 · west, south, east, north)`)
+  if (bbox) {
+    const area = catalogURL(new URLSearchParams({ bbox: bbox.join(',') }))
+    fact('Bounds', `${bbox.join(', ')} (WGS84 · west, south, east, north) `,
+      link('Find datasets in these bounds', area))
+  }
   if (dataset.sha256) fact('SHA-256', element('code', dataset.sha256))
   get('#methodology').textContent = dataset.methodology
   const dictionary = get('#fields tbody')
