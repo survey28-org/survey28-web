@@ -53,6 +53,37 @@ Each observation has a `dataset`, `release`, `id`, `bbox` and `properties`. Boun
 
 For chemical assays, use `symbol=Cu` or another exact element symbol listed by `/v1/facets`. [Read regional copper assays](https://api.survey28.org/v1/observations?dataset=global-whole-rock-assays&symbol=Cu&limit=5). The observations filter only returns records with that `properties.symbol`. Check laboratory methods, material and the treatment of detection limits before comparing values.
 
+## Open a GIS layer
+
+[Download regional drilling coverage](https://api.survey28.org/v1/observations?dataset=nt-drilling&release=58507515731c17fa&format=geojson&download=true) as a `.geojson` file. Open it in QGIS with **Add Vector Layer** or in ArcGIS Pro with **JSON To Features** and polygon geometry. Every feature is a whole WGS84 cell, not a site or an area clipped to the query.
+
+For one dataset, add `format=geojson` to an observation request. Read `features` instead of `data` and follow `next` until null. The `pinned` URL fixes the release. Each feature has its original fields plus `s28_id`, `s28_dataset`, `s28_release`, `s28_metadata` and `s28_references` (a JSON array encoded as text). Open `s28_metadata` for units and limitations. A shared cell or drillhole does not establish that two elements were measured in one sample.
+
+Add `download=true` for one complete file of up to 1,000 matching records. Omit `limit` and `cursor`. Larger selections return an error rather than a partial file. Narrow the area or use the full GeoParquet release.
+
+```sh
+curl -fsS 'https://api.survey28.org/v1/observations?dataset=nt-drilling&release=58507515731c17fa&format=geojson&download=true' -o drilling.geojson
+```
+
+Open the file in Python with GeoPandas:
+
+```python
+import geopandas as gpd
+cells = gpd.read_file('drilling.geojson')
+print(cells[['s28_id', 'holes', 'assayed_samples']].head())
+```
+
+Count features and inspect sample coverage in DuckDB without a spatial extension:
+
+```sql
+WITH coverage AS (
+  SELECT json_extract(content, '$.features[*].properties.assayed_samples') AS counts
+  FROM read_text('drilling.geojson')
+)
+SELECT len(counts) AS cells, list_sum(counts::BIGINT[]) AS samples
+FROM coverage;
+```
+
 ## Trace a reference
 
 [Follow Québec assessment GM 62155](https://survey28.org/data/catalog?reference=sigeom%3AGM+62155) from the archive to the [copper results](https://api.survey28.org/v1/observations?reference=sigeom%3AGM+62155&symbol=Cu). The link is the full document number, not a guess based on overlapping cells.

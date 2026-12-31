@@ -110,6 +110,11 @@ function observationsURL({ id, release, fields }, query, limit) {
   return `${api}/observations?${selection}`
 }
 
+function geojsonLink(dataset, query, label) {
+  const url = observationsURL(dataset, query)
+  return link(label, `${url}&format=geojson&download=true`)
+}
+
 function datasetRow(dataset, query, comparison) {
   const row = element('tr', null, 'source')
   const title = element('th')
@@ -126,6 +131,7 @@ function datasetRow(dataset, query, comparison) {
       const count = element('span')
       count.append(matches)
       access.append(count)
+      if (dataset.matched <= 1000) access.append(geojsonLink(dataset, query, 'Matching GeoJSON'))
     } else access.append(element('span', records(dataset.count)))
     access.append(comparison.button(dataset))
   } else {
@@ -493,7 +499,7 @@ function browse() {
     toggle.textContent = area && !area.error ? `Area: ${area.bbox.replaceAll(',', ', ')}` : 'Filter by area'
     clear.hidden = !area
     get('#coverage').textContent = area?.error ? 'Correct or clear the area to search.'
-      : key || year ? 'Open a title for matching records. Downloads cover the whole release.'
+      : key || year ? 'Open a title for matching records. GeoParquet covers the whole release.'
       : area || assay.value ? `Record links open matching JSON. ${area ? 'Cells touching the area count. ' : ''}GeoParquet covers the whole release.`
       : modes[indexed]
     jsonLink.hidden = index.querySelector('.catalog-copy').hidden = !!area?.error
@@ -733,7 +739,10 @@ function showDataset(dataset) {
   detail.querySelector('.claim').textContent = dataset.description
   const links = detail.querySelector('.dataset-files')
   links.prepend(external('Publisher source', source))
-  if (dataset.download) links.prepend(fileLink(dataset))
+  if (dataset.download) {
+    if (count <= 1000) links.prepend(geojsonLink(dataset, params, filtered ? 'Matching GeoJSON' : 'GeoJSON'))
+    links.prepend(fileLink(dataset))
+  }
   const cite = get('#copy-citation')
   cite.onclick = () => copyText(cite, [
     `${publisher}. ${title}.`, source, `Survey 28 release ${release}.`,
