@@ -24,6 +24,8 @@ curl -fsS 'https://api.survey28.org/v1/datasets?bbox=-120,35,-115,40&symbol=Cu'
 
 For both datasets and observations, use longitudes from −180 to 180 and latitudes from −90 to 90. South must be less than north. To cross the dateline, use a west value greater than east, for example `bbox=177,-40,-177,0`. Equal longitudes and `180` to `-180` have zero width and are invalid.
 
+By default, a shared edge or corner counts as a match (`relation=intersects`). Add `relation=interior` with `bbox` to require overlapping area. This works on datasets, observations, timelines and exports. It does not clip the returned cells.
+
 List responses contain `data` and `next`. Follow the full `next` URL without changing its cursor or filters. Stop when `next` is null. Use `limit` for page size (default 50, maximum 200). On an HTTP error, inspect `error.code` and `error.message`; an error is not an empty result.
 
 ## Pin a release
@@ -52,6 +54,19 @@ curl -fsS 'https://api.survey28.org/v1/observations?dataset=nt-drilling&limit=3'
 Each observation has a `dataset`, `release`, `id`, `bbox` and `properties`. Bounds describe regions, not individual sites. Compare the field definitions, units, coverage and suppression rules for each dataset. A missing record does not establish absence.
 
 For chemical assays, use `symbol=Cu` or another exact element symbol listed by `/v1/facets`. [Read regional copper assays](https://api.survey28.org/v1/observations?dataset=global-whole-rock-assays&symbol=Cu&limit=5). The observations filter only returns records with that `properties.symbol`. Check laboratory methods, material and the treatment of detection limits before comparing values.
+
+## Export several layers
+
+[Select soil chemistry and magnetic data in northern California](https://api.survey28.org/v1/exports?datasets=us-soil-geochemistry,emag2&bbox=-124,38,-122,40&relation=interior). Save the response’s `pinned` URL to reopen the same selection, even after a publisher updates a layer.
+
+```sh
+curl -fsS 'https://api.survey28.org/v1/exports?datasets=us-soil-geochemistry,emag2&bbox=-124,38,-122,40&relation=interior'
+```
+
+`GET /v1/exports` returns a JSON manifest, not a ZIP. Supply a `bbox` and one to twelve distinct indexed datasets, separated by commas. Use `id` for the current release or `id@release` to choose a specific one. Optional `symbol`, `reference` and `through` filters apply to every layer. A layer with no matching records stays in the manifest with `matched: 0`.
+
+- For the selected records, open each layer’s `geojson.download`. Above 1,000 matches this is null. Start at `geojson.page` and follow `next` until null instead.
+- For the whole layer, use `dataset.download`. The `bytes`, `sha256` and `count` in `dataset` describe the full GeoParquet file, not the selected records.
 
 ## Open a GIS layer
 
